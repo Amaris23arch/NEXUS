@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Nexus — Private Life Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;background:#f5f5f7;color:#171717}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:20px 18px 90px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.brand{font-weight:800;font-size:22px}.lock{font-size:13px;background:#fff;border:1px solid #ddd;border-radius:999px;padding:7px 10px}
+h1{font-size:29px;margin:0 0 5px}.date{color:#777;margin-bottom:22px}
+.card{background:#fff;border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #00000008}
+.section{font-weight:750;font-size:14px;margin:22px 2px 9px;color:#555;text-transform:uppercase;letter-spacing:.05em}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #eee}.item:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:#aaa;flex:none}.urgent{background:#111}.warn{background:#777}
+.item b{display:block;font-size:15px}.meta{font-size:13px;color:#777;margin-top:3px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+button{border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:700;background:#111;color:white;cursor:pointer}
+button.secondary{background:#fff;color:#111;border:1px solid #ddd}
+button:active{transform:scale(.98)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(12px);border-top:1px solid #ddd;padding:10px 18px;display:flex;justify-content:center}
+.bottom button{width:min(484px,100%);border-radius:18px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center}.modal.show{display:flex}
+.sheet{background:#f8f8fa;width:min(520px,100%);border-radius:24px 24px 0 0;padding:20px 18px 28px;max-height:90vh;overflow:auto}
+.sheet h2{margin:0 0 6px}.muted{color:#777;font-size:14px}
+textarea,input{width:100%;padding:14px;border:1px solid #ddd;border-radius:14px;font:inherit;margin:10px 0;background:white}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.hidden{display:none}.preview{max-width:100%;border-radius:16px;margin-top:10px}
+.notice{padding:12px 14px;background:#f0f0f2;border-radius:14px;font-size:13px;margin-top:10px}
+.empty{color:#888;text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">NEXUS</div><div class="lock">🔒 Private Vault</div></header>
+<h1>Good evening 👋</h1><div class="date" id="today"></div>
+
+<div class="section">Today</div>
+<div class="card" id="todayList"></div>
+
+<div class="section">Needs your attention</div>
+<div class="card" id="attention"></div>
+
+<div class="section">Coming up</div>
+<div class="card" id="upcoming"></div>
+
+<div class="section">Your week</div>
+<div class="card">
+  <div class="notice">Nexus is in <b>personal beta</b>. Use it for one week. Add real tasks, deadlines and documents, then tell us what feels wrong or missing.</div>
+  <div class="actions">
+    <button class="secondary" onclick="openAsk()">Ask Nexus</button>
+    <button class="secondary" onclick="openTell()">Tell Nexus</button>
+  </div>
+</div>
+</div>
+
+<div class="bottom"><button onclick="openTell()">＋ Tell Nexus</button></div>
+
+<div class="modal" id="tellModal" onclick="if(event.target===this)closeModal('tellModal')">
+<div class="sheet">
+<h2>Tell Nexus</h2><div class="muted">Don't organize it. Just give it to Nexus.</div>
+<div class="actions">
+<button onclick="startVoice()">🎙️ Speak</button>
+<label style="background:#111;color:white;border-radius:16px;padding:15px;text-align:center;font-weight:700;cursor:pointer">📷 Take photo<input id="photo" type="file" accept="image/*" capture="environment" class="hidden"></label>
+</div>
+<textarea id="text" rows="4" placeholder='Example: "My electricity bill is due September 5."'></textarea>
+<div id="photoBox"></div>
+<div class="row"><button class="secondary" onclick="closeModal('tellModal')">Cancel</button><button onclick="saveInput()">Add to Nexus</button></div>
+<div class="notice">For this prototype, photo scanning is a capture workflow. The next build will connect the image to OCR + AI extraction so Nexus can identify dates, amounts and required actions automatically.</div>
+</div></div>
+
+<div class="modal" id="askModal" onclick="if(event.target===this)closeModal('askModal')">
+<div class="sheet">
+<h2>Ask Nexus</h2><div class="muted">Ask about your own life, not the internet.</div>
+<textarea id="question" rows="3" placeholder="What do I need to do this week?"></textarea>
+<button onclick="answer()">Ask</button>
+<div id="answer" class="card hidden"></div>
+</div></div>
+
+<script>
+const key='nexus_items_v1';
+let items=JSON.parse(localStorage.getItem(key)||'[]');
+
+function dateText(d){return new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(d)}
+document.getElementById('today').textContent=dateText(new Date());
+
+function render(){
+ const now=new Date();
+ const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+ const today=active.filter(x=>!x.date || x.date===now.toISOString().slice(0,10)).slice(0,5);
+ const attention=active.filter(x=>x.priority==='high').slice(0,5);
+ const upcoming=active.filter(x=>x.date && x.date>now.toISOString().slice(0,10)).slice(0,7);
+ document.getElementById('todayList').innerHTML=today.length?today.map(itemHTML).join(''):'<div class="empty">Nothing urgent today. Tell Nexus anything you need to remember.</div>';
+ document.getElementById('attention').innerHTML=attention.length?attention.map(itemHTML).join(''):'<div class="empty">Nothing needs your attention.</div>';
+ document.getElementById('upcoming').innerHTML=upcoming.length?upcoming.map(itemHTML).join(''):'<div class="empty">Your timeline is clear.</div>';
+}
+function itemHTML(x){
+ return `<div class="item"><span class="dot ${x.priority==='high'?'urgent':'warn'}"></span><div style="flex:1"><b>${escapeHtml(x.title)}</b><div class="meta">${x.date?new Date(x.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No date yet'} · ${x.source||'Added to Nexus'}</div></div><button class="secondary" style="padding:7px 9px;font-size:12px" onclick="complete('${x.id}')">Done</button></div>`;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function save(){localStorage.setItem(key,JSON.stringify(items));render()}
+function complete(id){items=items.map(x=>x.id===id?({...x,done:true}):x);save()}
+function openTell(){document.getElementById('tellModal').classList.add('show')}
+function openAsk(){document.getElementById('askModal').classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+document.getElementById('photo').addEventListener('change',e=>{
+ const f=e.target.files[0]; if(!f)return;
+ const url=URL.createObjectURL(f);
+ document.getElementById('photoBox').innerHTML=`<img class="preview" src="${url}"><div class="notice">Photo captured. In the production build, Nexus will scan this document and propose tasks, dates, amounts and reminders for your approval.</div>`;
+});
+
+function startVoice(){
+ if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){alert('Voice input is not supported in this browser. Try Safari/Chrome on a supported device.');return}
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition; const r=new R(); r.lang='en-US'; r.interimResults=false;
+ r.onresult=e=>document.getElementById('text').value=e.results[0][0].transcript;
+ r.start();
+}
+function parseDate(s){
+ const m=s.match(/(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})/i);
+ if(!m)return null; const months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']; const mon=months.findIndex(x=>m[0].toLowerCase().startsWith(x)); const y=new Date().getFullYear(); return `${y}-${String(mon+1).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
+}
+function saveInput(){
+ const t=document.getElementById('text').value.trim(); if(!t){alert('Tell Nexus something first.');return}
+ const d=parseDate(t);
+ let title=t.replace(/^(i need to|i have to|remember to|remind me to)\s+/i,'').replace(/\s+/g,' ');
+ const priority=/(tax|deadline|expires?|renew|payment|bill|appointment)/i.test(t)?'high':'normal';
+ items.push({id:Date.now().toString(),title,date:d,priority,source:'You',done:false});
+ save(); document.getElementById('text').value=''; document.getElementById('photo').value=''; document.getElementById('photoBox').innerHTML=''; closeModal('tellModal');
+}
+function answer(){
+ const q=document.getElementById('question').value.toLowerCase();
+ const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+ let msg;
+ if(!active.length) msg='You have nothing currently saved in Nexus. Tell me anything you want to remember.';
+ else if(q.includes('today')) msg='Today: '+active.slice(0,5).map(x=>x.title+(x.date?' ('+x.date+')':'')).join('; ')+'.';
+ else if(q.includes('forget')||q.includes('miss')) msg='Things to watch: '+active.slice(0,5).map(x=>x.title).join('; ')+'.';
+ else msg='Based on what Nexus currently knows: '+active.slice(0,7).map(x=>x.title+(x.date?' — '+x.date:'')).join('; ')+'.';
+ const a=document.getElementById('answer'); a.classList.remove('hidden'); a.innerHTML='<b>Nexus</b><p>'+escapeHtml(msg)+'</p>';
+}
+render();
+</script>
+</body>
+</html>

@@ -116,7 +116,7 @@ async function startVoice(){
   try {
     const pc = new RTCPeerConnection();
 
-    const audio = document.creapc.ontrack'audio');
+    const audio = document.createElement('audio');
     audio.autoplay = true;
 
     pc.ontrack = e => {

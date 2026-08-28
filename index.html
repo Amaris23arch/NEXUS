@@ -113,10 +113,42 @@ document.getElementById('photo').addEventListener('change',e=>{
 });
 
 function startVoice(){
- if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){alert('Voice input is not supported in this browser. Try Safari/Chrome on a supported device.');return}
- const R=window.SpeechRecognition||window.webkitSpeechRecognition; const r=new R(); r.lang='en-US'; r.interimResults=false;
- r.onresult=e=>document.getElementById('text').value=e.results[0][0].transcript;
- r.start();
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if(!SpeechRecognition){
+    alert('Voice input is not supported. Please use Safari on iPhone.');
+    return;
+  }
+
+  const r = new SpeechRecognition();
+
+  r.lang = 'en-US';
+  r.continuous = false;
+  r.interimResults = false;
+  r.maxAlternatives = 1;
+
+  r.onstart = function(){
+    alert('🎙️ Listening... Speak now.');
+  };
+
+  r.onresult = function(event){
+    const text = event.results[0][0].transcript;
+    document.getElementById('text').value = text;
+  };
+
+  r.onerror = function(event){
+    alert('Microphone error: ' + event.error);
+  };
+
+  r.onend = function(){
+    console.log('Voice input ended.');
+  };
+
+  try {
+    r.start();
+  } catch(error) {
+    alert('Could not start the microphone. Please try again.');
+  }
 }
 function parseDate(s){
  const m=s.match(/(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})/i);

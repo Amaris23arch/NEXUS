@@ -112,41 +112,64 @@ document.getElementById('photo').addEventListener('change',e=>{
  document.getElementById('photoBox').innerHTML=`<img class="preview" src="${url}"><div class="notice">Photo captured. In the production build, Nexus will scan this document and propose tasks, dates, amounts and reminders for your approval.</div>`;
 });
 
-function startVoice(){
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  if(!SpeechRecognition){
-    alert('Voice input is not supported. Please use Safari on iPhone.');
-    return;
-  }
-
-  const r = new SpeechRecognition();
-
-  r.lang = 'en-US';
-  r.continuous = false;
-  r.interimResults = false;
-  r.maxAlternatives = 1;
-
-  r.onstart = function(){
-  console.log('🎙️ Listening...');
-};
-  r.onresult = function(event){
-    const text = event.results[0][0].transcript;
-    document.getElementById('text').value = text;
-  };
-
-  r.onerror = function(event){
-    alert('Microphone error: ' + event.error);
-  };
-
-  r.onend = function(){
-    console.log('Voice input ended.');
-  };
-
+async function startVoice(){
   try {
-    r.start();
+    const pc = new RTCPeerConnection();
+
+    const audio = document.creapc.ontrack'audio');
+    audio.autoplay = true;
+
+    pc.ontrack = e => {
+      audio.srcObject = e.streams[0];
+    };
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    pc.addTrack(stream.getTracks()[0], stream);
+
+    const dc = pc.createDataChannel('oai-events');
+
+    dc.onopen = () => {
+      console.log('NEXUS voice connection ready.');
+    };
+
+    dc.onmessage = event => {
+      try {
+        const data = JSON.parse(event.data);
+        console.log('NEXUS:', data);
+      } catch(e) {}
+    };
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+
+    const response = await fetch('/api/realtime', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/sdp'
+      },
+      body: offer.sdp
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || 'Realtime connection failed');
+    }
+
+    const answer = await response.text();
+
+    await pc.setRemoteDescription({
+      type: 'answer',
+      sdp: answer
+    });
+
+    console.log('🎙️ NEXUS is listening. Speak now.');
+
   } catch(error) {
-    alert('Could not start the microphone. Please try again.');
+    console.error(error);
+    alert('NEXUS voice error: ' + error.message);
   }
 }
 function parseDate(s){

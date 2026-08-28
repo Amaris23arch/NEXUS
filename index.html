@@ -128,9 +128,8 @@ function startVoice(){
   r.maxAlternatives = 1;
 
   r.onstart = function(){
-    alert('🎙️ Listening... Speak now.');
-  };
-
+  console.log('🎙️ Listening...');
+};
   r.onresult = function(event){
     const text = event.results[0][0].transcript;
     document.getElementById('text').value = text;

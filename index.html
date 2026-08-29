@@ -24,20 +24,20 @@
 
 <div class="modal" id="tellModal" onclick="if(event.target===this)closeModal('tellModal')"><div class="sheet">
 <h2>Tell Nexus</h2><div class="muted">Speak naturally or type it exactly how you would say it.</div>
-<div class="actions"><button onclick="startVoice()">🎙️ Tel Nexus</button><label style="background:#111;color:white;border-radius:16px;padding:15px;text-align:center;font-weight:700;cursor:pointer">📷 Scan document<input id="photo" type="file" accept="image/*" capture="environment" class="hidden"></label></div>
+<div class="actions"><button onclick="startVoice()">🎙️ Tell Nexus</button><label style="background:#111;color:white;border-radius:16px;padding:15px;text-align:center;font-weight:700;cursor:pointer">📷 Scan document<input id="photo" type="file" accept="image/*" capture="environment" class="hidden"></label></div>
 <textarea id="text" rows="4" placeholder='“Nexus, put an appointment for September 1 for my teeth.”'></textarea>
 <div id="photoBox"></div><div class="row"><button class="secondary" onclick="closeModal('tellModal')">Cancel</button><button id="saveBtn" onclick="saveInput()">Add to Nexus</button></div>
 <div id="tellStatus" class="notice">Nexus will understand the intent, resolve the date from the current calendar, and create a professional item.</div>
 </div></div>
 
-<div class="modal" id="askModal" onclick="if(event.target===this)closeModal('askModal')"><div class="sheet"><h2>Ask Nexus</h2><div class="muted">Ask about the things Nexus knows.</div><textarea id="question" rows="3" placeholder="What do I need to do this week?"></textarea><button onclick="answer()">Ask</button><div id="answer" class="card hidden"></div></div></div>
+<div class="modal" id="askModal" onclick="if(event.target===this)closeModal('askModal')"><div class="sheet"><h2>Ask Nexus</h2><div class="muted">Speak or type your question. Nexus can reply in text, voice, or both.</div><div class="actions"><button onclick="startAskVoice()">🎙️ Ask by voice</button><button class="secondary" onclick="document.getElementById('question').focus()">⌨️ Type question</button></div><textarea id="question" rows="3" placeholder="What do I need to do this week?"></textarea><div class="row"><button onclick="answer('text')">💬 Text</button><button onclick="answer('voice')">🔊 Voice</button></div><button class="secondary" style="width:100%;margin-top:10px" onclick="answer('both')">💬🔊 Text + Voice</button><button style="width:100%;margin-top:10px" onclick="answer(settings.askMode||'text')">Use my default: <span id="askDefaultLabel">Text</span></button><div id="askStatus" class="notice">Ask Nexus something about your saved items.</div><div id="answer" class="card hidden"></div></div></div>
 
 <div class="modal" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')"><div class="sheet"><h2>Nexus Settings</h2><div class="muted">Control how Nexus understands, organizes, and formats your life.</div>
 <div class="section">Understanding</div><div class="card">
 <div class="settingRow"><span><b>Smart text interpretation</b><small>Understand natural language locally; AI enhancement is optional.</small></span><button id="smartTextSwitch" class="switch on" onclick="toggleSetting('smartText')"><i></i></button></div><div class="settingRow"><span><b>AI enhancement</b><small>Use OpenAI for deeper rewriting when credits are available.</small></span><button id="aiSwitch" class="switch" onclick="toggleSetting('aiEnhancement')"><i></i></button></div>
 <div class="settingRow"><span><b>Voice actions</b><small>Let Tel Nexus create items from natural speech.</small></span><button id="voiceSwitch" class="switch on" onclick="toggleSetting('voiceActions')"><i></i></button></div>
 <div class="settingRow"><span><b>Document intelligence</b><small>Scan documents for dates, money, deadlines, and actions.</small></span><button id="docSwitch" class="switch on" onclick="toggleSetting('documentScan')"><i></i></button></div></div>
-<div class="section">Formatting</div><div class="card"><div class="settingRow"><span><b>Style</b><small>How Nexus rewrites and presents your information.</small></span><select id="formatStyle" onchange="settings.formatStyle=this.value;saveSettings()"><option value="professional">Professional</option><option value="minimal">Minimal</option><option value="detailed">Detailed</option><option value="casual">Casual</option></select></div><div class="settingRow"><span><b>Time format</b><small>Used for voice and appointment presentation.</small></span><select id="timeFormat" onchange="settings.timeFormat=this.value;saveSettings()"><option value="12h">12-hour</option><option value="24h">24-hour</option></select></div></div>
+<div class="section">Formatting</div><div class="card"><div class="settingRow"><span><b>Style</b><small>How Nexus rewrites and presents your information.</small></span><select id="formatStyle" onchange="settings.formatStyle=this.value;saveSettings()"><option value="professional">Professional</option><option value="minimal">Minimal</option><option value="detailed">Detailed</option><option value="casual">Casual</option></select></div><div class="settingRow"><span><b>Time format</b><small>Used for voice and appointment presentation.</small></span><select id="timeFormat" onchange="settings.timeFormat=this.value;saveSettings()"><option value="12h">12-hour</option><option value="24h">24-hour</option></select></div><div class="settingRow"><span><b>Ask Nexus default reply</b><small>Choose how Ask Nexus replies when you use the main Ask button.</small></span><select id="askMode" onchange="settings.askMode=this.value;saveSettings()"><option value="text">Text</option><option value="voice">Voice</option><option value="both">Text + Voice</option></select></div></div>
 <div class="section">Organization</div><div class="card"><div class="settingRow"><span><b>Keep completed appointments</b><small>Completed appointments stay in history.</small></span><button id="historySwitch" class="switch on" onclick="toggleSetting('keepHistory')"><i></i></button></div><div class="settingRow"><span><b>Automatic importance</b><small>Infer high/normal/low importance from context.</small></span><button id="prioritySwitch" class="switch on" onclick="toggleSetting('autoPriority')"><i></i></button></div></div>
 <div class="notice">Timezone: <b id="tzName"></b><br>Current local time is used for greetings and date interpretation.</div>
 <div class="row" style="margin-top:16px"><button class="secondary" onclick="closeModal('settingsModal')">Done</button><button class="secondary" onclick="clearAll()">Clear data</button></div>
@@ -46,17 +46,17 @@
 <script>
 const key='nexus_items_v2'; const settingsKey='nexus_settings_v2';
 let items=JSON.parse(localStorage.getItem(key)||'[]');
-let settings=Object.assign({smartText:true,aiEnhancement:false,voiceActions:true,documentScan:true,formatStyle:'professional',timeFormat:'12h',keepHistory:true,autoPriority:true},JSON.parse(localStorage.getItem(settingsKey)||'{}'));
+let settings=Object.assign({smartText:true,aiEnhancement:false,voiceActions:true,documentScan:true,formatStyle:'professional',timeFormat:'12h',keepHistory:true,autoPriority:true,askMode:'text'},JSON.parse(localStorage.getItem(settingsKey)||'{}'));
 let peer=null, voiceChannel=null;
 function now(){return new Date()}
-function isoToday(){return new Date().toISOString().slice(0,10)}
+function isoToday(){return localDateISO(new Date())}
 function localDateISO(d){const x=new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`}
 function dateText(d){return new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(d)}
 function greeting(){const h=now().getHours();return h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night'}
 function clockText(d){return new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',hour12:settings.timeFormat==='12h'}).format(d)}
 function save(){localStorage.setItem(key,JSON.stringify(items));render()}
 function saveSettings(){localStorage.setItem(settingsKey,JSON.stringify(settings));render();updateSettingsUI()}
-function updateSettingsUI(){const map={smartText:'smartTextSwitch',aiEnhancement:'aiSwitch',voiceActions:'voiceSwitch',documentScan:'docSwitch',keepHistory:'historySwitch',autoPriority:'prioritySwitch'};Object.entries(map).forEach(([k,id])=>document.getElementById(id)?.classList.toggle('on',!!settings[k]));document.getElementById('formatStyle').value=settings.formatStyle;document.getElementById('timeFormat').value=settings.timeFormat;document.getElementById('tzName').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||'Local time'}
+function updateSettingsUI(){const map={smartText:'smartTextSwitch',aiEnhancement:'aiSwitch',voiceActions:'voiceSwitch',documentScan:'docSwitch',keepHistory:'historySwitch',autoPriority:'prioritySwitch'};Object.entries(map).forEach(([k,id])=>document.getElementById(id)?.classList.toggle('on',!!settings[k]));document.getElementById('formatStyle').value=settings.formatStyle;document.getElementById('timeFormat').value=settings.timeFormat;document.getElementById('askMode').value=settings.askMode||'text';document.getElementById('tzName').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||'Local time'}
 function toggleSetting(k){settings[k]=!settings[k];saveSettings()}
 function render(){document.getElementById('greeting').textContent=greeting()+' 👋';document.getElementById('today').textContent=dateText(now())+' · '+clockText(now());const today=isoToday();const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99:99').localeCompare(b.time||'99:99'));const td=active.filter(x=>!x.date||x.date===today).slice(0,5),att=active.filter(x=>x.priority==='high').slice(0,5),up=active.filter(x=>x.date&&x.date>today).slice(0,7);document.getElementById('todayList').innerHTML=td.length?td.map(itemHTML).join(''):'<div class="empty">Nothing scheduled today.</div>';document.getElementById('attention').innerHTML=att.length?att.map(itemHTML).join(''):'<div class="empty">Nothing needs your attention.</div>';document.getElementById('upcoming').innerHTML=up.length?up.map(itemHTML).join(''):'<div class="empty">Your timeline is clear.</div>';renderAppointments()}
 function renderAppointments(){const ap=items.filter(x=>x.type==='appointment').sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));const upcoming=ap.filter(x=>!x.done);const done=ap.filter(x=>x.done);let html='';if(upcoming.length)html+='<div class="section" style="margin-top:0">Upcoming</div>'+upcoming.slice(0,6).map(itemHTML).join('');if(settings.keepHistory&&done.length)html+='<div class="section">Completed</div>'+done.slice(-6).reverse().map(itemHTML).join('');document.getElementById('appointments').innerHTML=html||'<div class="empty">No appointments yet. Tell Nexus one naturally.</div>'}
@@ -65,7 +65,7 @@ function formatTime(t){if(settings.timeFormat==='24h')return t;const [h,m]=t.spl
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
 function complete(id){items=items.map(x=>x.id===id?({...x,done:!x.done}):x);save()}
 function openTell(){document.getElementById('tellModal').classList.add('show');document.getElementById('tellStatus').className='notice';document.getElementById('tellStatus').textContent='Nexus will understand the intent, resolve the date from the current calendar, and create a professional item.'}
-function openAsk(){document.getElementById('askModal').classList.add('show')};function openSettings(){document.getElementById('settingsModal').classList.add('show');updateSettingsUI()};function closeModal(id){document.getElementById(id).classList.remove('show')}
+function openAsk(){document.getElementById('askModal').classList.add('show');document.getElementById('askStatus').className='notice';document.getElementById('askStatus').textContent='Ask Nexus something about your saved items.';document.getElementById('askDefaultLabel').textContent=(settings.askMode||'text')==='voice'?'Voice':(settings.askMode||'text')==='both'?'Text + Voice':'Text'};function openSettings(){document.getElementById('settingsModal').classList.add('show');updateSettingsUI()};function closeModal(id){document.getElementById(id).classList.remove('show')}
 function clearAll(){if(confirm('Clear all Nexus items?')){items=[];save()}}
 
 function localUnderstand(text){const raw=String(text||'').trim();const lower=raw.toLowerCase();const today=new Date();let date=null,time=null;
@@ -103,49 +103,114 @@ async function saveInput(){
   btn.disabled=true; btn.textContent='Understanding…';
   setStatus('Nexus is understanding that sentence…');
   try{
-    // Local-first: appointments, tasks, reminders and notes work without API credits.
+    // Local-first is the default and does not require an API key or credits.
     let data=localUnderstand(t);
-
-    // Optional cloud enhancement only when explicitly enabled in Settings.
+    // Cloud AI is optional. It is never required for basic actions.
     if(settings.smartText && settings.aiEnhancement===true){
       try{
-        const r=await fetch('/api/understand',{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({
-            text:t,
-            now:now().toISOString(),
-            timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
-          })
-        });
-        if(r.ok){
-          const body=await r.json();
-          if(body && body.title) data=body;
-        }
-      }catch(_){}
+        const r=await fetch('/api/understand',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,now:now().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})});
+        if(r.ok){const body=await r.json();if(body&&body.title)data=body;}
+      }catch(_){/* keep local result */}
     }
-
     addStructuredItem(data,'You');
     document.getElementById('text').value='';
     setStatus(`Added: ${data.title||'new item'}`,'success');
     closeModal('tellModal');
   }catch(e){
-    setStatus('I could not understand that yet. '+e.message,'danger');
-  }finally{
-    btn.disabled=false;
-    btn.textContent='Add to Nexus';
-  }
+    setStatus('Nexus could not create that item. '+(e.message||'Please try again.'),'danger');
+  }finally{btn.disabled=false;btn.textContent='Add to Nexus'}
 }
 function addStructuredItem(x,source){items.push({id:Date.now().toString()+Math.random().toString(36).slice(2),title:x.title||'Untitled',description:x.description||'',date:x.date||null,time:x.time||null,type:x.type||'note',priority:x.priority||'normal',source,done:false,documentTitle:x.document_title||null});save()}
 function setStatus(msg,kind='notice'){const el=document.getElementById('tellStatus');el.className=kind==='danger'?'notice danger':kind==='success'?'notice success':'notice';el.textContent=msg}
 
 document.getElementById('photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!settings.documentScan){setStatus('Document intelligence is turned off in Settings.','danger');return}const box=document.getElementById('photoBox');const url=URL.createObjectURL(f);box.innerHTML=`<img class="preview" src="${url}"><div class="notice">Scanning document… Nexus will pull out important dates, payments, appointments and required actions.</div>`;try{const reader=new FileReader();const dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f)});const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl,now:now().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Document scan failed');const extracted=Array.isArray(data.items)?data.items:[];if(!extracted.length){box.innerHTML+='<div class="notice">Nexus scanned the document but did not find a clear action or deadline.</div>';return}extracted.forEach((x,i)=>addStructuredItem(x,'Document'+(data.document_title?` · ${data.document_title}`:'')));box.innerHTML+=`<div class="notice success"><b>${extracted.length} item${extracted.length>1?'s':''} added to Nexus.</b><br>${extracted.map(x=>escapeHtml(x.title)).join('<br>')}</div>`}catch(err){box.innerHTML+='<div class="notice danger">'+escapeHtml(err.message)+'</div>'}});
 
-async function startVoice(){if(!settings.voiceActions){alert('Voice actions are turned off in Settings.');return}const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(SpeechRecognition){try{const recognition=new SpeechRecognition();recognition.lang=navigator.language||'en-US';recognition.continuous=false;recognition.interimResults=false;setStatus('🎙️ Tel Nexus is listening… Speak naturally.','success');recognition.onresult=async e=>{const transcript=e.results?.[0]?.[0]?.transcript?.trim()||'';if(!transcript){setStatus('I did not catch that. Please try again.','danger');return}document.getElementById('text').value=transcript;await saveInput();speakNexusConfirmation(transcript)};recognition.onerror=e=>setStatus('Tel Nexus microphone error: '+(e.error||'please try again'),'danger');recognition.onend=()=>{};recognition.start();return}catch(e){console.warn('Browser speech recognition unavailable',e)}}
-  setStatus('Tel Nexus could not start voice input in this browser. Please type the request instead.','danger');
+let tellRecognition=null;
+async function startVoice(){
+  if(!settings.voiceActions){alert('Voice actions are turned off in Settings.');return}
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){setStatus('Tel Nexus voice input is not available in this browser. Please type the request instead.','danger');return}
+  try{
+    if(tellRecognition){try{tellRecognition.abort()}catch(_){} }
+    tellRecognition=new SpeechRecognition();
+    tellRecognition.lang=navigator.language||'en-US';
+    tellRecognition.continuous=false;
+    tellRecognition.interimResults=false;
+    setStatus('🎙️ Tell Nexus is listening… Speak naturally.','success');
+    tellRecognition.onresult=async e=>{
+      const transcript=e.results?.[0]?.[0]?.transcript?.trim()||'';
+      if(!transcript){setStatus('I did not catch that. Please try again.','danger');return}
+      document.getElementById('text').value=transcript;
+      await saveInput();
+      speakNexusConfirmation(transcript);
+    };
+    tellRecognition.onerror=e=>setStatus('Tel Nexus microphone error: '+(e.error||'please try again'),'danger');
+    tellRecognition.onend=()=>{};
+    tellRecognition.start();
+  }catch(e){setStatus('Tel Nexus could not start voice input. Please try again.','danger')}
 }
 function speakNexusConfirmation(raw){try{const x=localUnderstand(raw);if('speechSynthesis' in window)window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Added ${x.title}${x.date?` for ${new Date(x.date+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}`:''}.`))}catch(_){}}
-function answer(){const q=document.getElementById('question').value.toLowerCase();const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));let msg;if(!active.length)msg='You have nothing currently saved in Nexus.';else if(q.includes('today'))msg='Today: '+active.slice(0,5).map(x=>x.title+(x.date?' ('+x.date+')':'')).join('; ')+'.';else if(q.includes('appointment'))msg='Upcoming appointments: '+items.filter(x=>x.type==='appointment'&&!x.done).slice(0,7).map(x=>x.title+(x.date?' — '+x.date:'')).join('; ')+'.';else if(q.includes('forget')||q.includes('miss')||q.includes('important'))msg='Things to watch: '+active.slice(0,7).map(x=>x.title).join('; ')+'.';else msg='Based on what Nexus currently knows: '+active.slice(0,7).map(x=>x.title+(x.date?' — '+x.date:'')).join('; ')+'.';const a=document.getElementById('answer');a.classList.remove('hidden');a.innerHTML='<b>Nexus</b><p>'+escapeHtml(msg)+'</p>'}
+let askRecognition=null;
+function buildAnswer(q){
+  const lower=String(q||'').toLowerCase();
+  const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99:99').localeCompare(b.time||'99:99'));
+  const today=isoToday();
+  const todayItems=active.filter(x=>!x.date||x.date===today);
+  const appointments=items.filter(x=>x.type==='appointment'&&!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const high=active.filter(x=>x.priority==='high');
+  if(!active.length)return 'You have nothing currently saved in Nexus.';
+  if(lower.includes('today')||lower.includes('this morning')||lower.includes('tonight')){
+    return todayItems.length?'Today: '+todayItems.slice(0,6).map(formatItemForAnswer).join('; ')+'.':'Nothing is scheduled for today.';
+  }
+  if(lower.includes('appointment')||lower.includes('appointments')||lower.includes('dentist')||lower.includes('doctor')){
+    return appointments.length?'Upcoming appointments: '+appointments.slice(0,7).map(formatItemForAnswer).join('; ')+'.':'You have no upcoming appointments.';
+  }
+  if(lower.includes('important')||lower.includes('urgent')||lower.includes('attention')||lower.includes('forget')||lower.includes('miss')){
+    return high.length?'Things needing your attention: '+high.slice(0,7).map(formatItemForAnswer).join('; ')+'.':'Nothing is currently marked high priority.';
+  }
+  if(lower.includes('week')){
+    const withDates=active.filter(x=>x.date).slice(0,7);
+    return withDates.length?'This week in Nexus: '+withDates.map(formatItemForAnswer).join('; ')+'.':'Your week is clear.';
+  }
+  return 'Based on what Nexus currently knows: '+active.slice(0,7).map(formatItemForAnswer).join('; ')+'.';
+}
+function formatItemForAnswer(x){let s=x.title;if(x.date){const d=new Date(x.date+'T12:00:00');s+=' — '+d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}if(x.time)s+=' at '+formatTime(x.time);return s}
+function showAskAnswer(msg){const a=document.getElementById('answer');a.classList.remove('hidden');a.innerHTML='<b>Nexus</b><p>'+escapeHtml(msg)+'</p>';return a}
+function speakAnswer(msg){if(!('speechSynthesis' in window))return false;window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(msg));return true}
+function answer(mode='text'){
+  const q=document.getElementById('question').value.trim();
+  if(!q){document.getElementById('askStatus').textContent='Ask Nexus a question first.';document.getElementById('askStatus').className='notice danger';return}
+  const msg=buildAnswer(q);
+  showAskAnswer(msg);
+  document.getElementById('askStatus').textContent=mode==='voice'?'Nexus is replying by voice.':mode==='both'?'Nexus is replying in text and voice.':'Nexus is replying in text.';
+  document.getElementById('askStatus').className='notice success';
+  if(mode==='voice'||mode==='both'){
+    if(!speakAnswer(msg)){
+      document.getElementById('askStatus').textContent='Voice playback is not available in this browser. The text answer is still shown.';
+      document.getElementById('askStatus').className='notice danger';
+    }
+  }
+}
+function startAskVoice(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){document.getElementById('askStatus').textContent='Voice input is not available in this browser. Please type your question.';document.getElementById('askStatus').className='notice danger';return}
+  try{
+    if(askRecognition){try{askRecognition.abort()}catch(_){} }
+    askRecognition=new SpeechRecognition();
+    askRecognition.lang=navigator.language||'en-US';
+    askRecognition.continuous=false;
+    askRecognition.interimResults=false;
+    document.getElementById('askStatus').textContent='🎙️ Listening… Ask Nexus naturally.';
+    document.getElementById('askStatus').className='notice success';
+    askRecognition.onresult=e=>{
+      const transcript=e.results?.[0]?.[0]?.transcript?.trim()||'';
+      document.getElementById('question').value=transcript;
+      if(transcript) answer('text'); else {document.getElementById('askStatus').textContent='I did not catch that. Please try again.';document.getElementById('askStatus').className='notice danger';}
+    };
+    askRecognition.onerror=e=>{document.getElementById('askStatus').textContent='Ask Nexus microphone error: '+(e.error||'please try again');document.getElementById('askStatus').className='notice danger'};
+    askRecognition.start();
+  }catch(e){document.getElementById('askStatus').textContent='Could not start voice input. Please try again.';document.getElementById('askStatus').className='notice danger'}
+}
 
 render();setInterval(()=>render(),60000);
 </script>

@@ -1389,6 +1389,58 @@ updateGreeting,
 60000
 );
 
+// NEXUS voice greeting
+let nexusGreetingSpoken = false;
+
+function speakGreeting(){
+
+if(nexusGreetingSpoken) return;
+
+if(!("speechSynthesis" in window)) return;
+
+const L = getLanguage();
+const p = getPeriod();
+
+const greeting =
+`${L[p]}, Sam. ${L[3]}`;
+
+nexusGreetingSpoken = true;
+
+speechSynthesis.cancel();
+
+const utterance =
+new SpeechSynthesisUtterance(greeting);
+
+if(langKey === "ja"){
+utterance.lang = "ja-JP";
+}
+else if(langKey === "id"){
+utterance.lang = "id-ID";
+}
+else{
+utterance.lang = "en-US";
+}
+
+utterance.rate = 0.95;
+utterance.pitch = 1;
+
+speechSynthesis.speak(utterance);
+}
+
+window.addEventListener("load", () => {
+
+setTimeout(() => {
+speakGreeting();
+}, 700);
+
+});
+
+document.addEventListener("pointerdown", () => {
+
+speakGreeting();
+
+}, { once:true });
+
 </script>
 
 </body>

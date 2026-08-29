@@ -24,13 +24,13 @@
 
 <div class="modal" id="tellModal" onclick="if(event.target===this)closeModal('tellModal')"><div class="sheet">
 <h2>Tell Nexus</h2><div class="muted">Speak naturally or type it exactly how you would say it.</div>
-<div class="actions"><button onclick="startVoice()">🎙️ Tell Nexus</button><label style="background:#111;color:white;border-radius:16px;padding:15px;text-align:center;font-weight:700;cursor:pointer">📷 Scan document<input id="photo" type="file" accept="image/*" capture="environment" class="hidden"></label></div>
+<div class="actions"><button id="tellVoiceBtn" onclick="toggleVoice('tell')">🎙️ Tell Nexus</button><label style="background:#111;color:white;border-radius:16px;padding:15px;text-align:center;font-weight:700;cursor:pointer">📷 Scan document<input id="photo" type="file" accept="image/*" capture="environment" class="hidden"></label></div>
 <textarea id="text" rows="4" placeholder='“Nexus, put an appointment for September 1 for my teeth.”'></textarea>
 <div id="photoBox"></div><div class="row"><button class="secondary" onclick="closeModal('tellModal')">Cancel</button><button id="saveBtn" onclick="saveInput()">Add to Nexus</button></div>
 <div id="tellStatus" class="notice">Nexus will understand the intent, resolve the date from the current calendar, and create a professional item.</div>
 </div></div>
 
-<div class="modal" id="askModal" onclick="if(event.target===this)closeModal('askModal')"><div class="sheet"><h2>Ask Nexus</h2><div class="muted">Speak or type your question. Nexus can reply in text, voice, or both.</div><div class="actions"><button onclick="startAskVoice()">🎙️ Ask by voice</button><button class="secondary" onclick="document.getElementById('question').focus()">⌨️ Type question</button></div><textarea id="question" rows="3" placeholder="What do I need to do this week?"></textarea><div class="row"><button onclick="answer('text')">💬 Text</button><button onclick="answer('voice')">🔊 Voice</button></div><button class="secondary" style="width:100%;margin-top:10px" onclick="answer('both')">💬🔊 Text + Voice</button><button style="width:100%;margin-top:10px" onclick="answer(settings.askMode||'text')">Use my default: <span id="askDefaultLabel">Text</span></button><div id="askStatus" class="notice">Ask Nexus something about your saved items.</div><div id="answer" class="card hidden"></div></div></div>
+<div class="modal" id="askModal" onclick="if(event.target===this)closeModal('askModal')"><div class="sheet"><h2>Ask Nexus</h2><div class="muted">Speak or type your question. Nexus can reply in text, voice, or both.</div><div class="actions"><button id="askVoiceBtn" onclick="toggleVoice('ask')">🎙️ Ask by voice</button><button class="secondary" onclick="document.getElementById('question').focus()">⌨️ Type question</button></div><textarea id="question" rows="3" placeholder="What do I need to do this week?"></textarea><div class="row"><button onclick="answer('text')">💬 Text</button><button onclick="answer('voice')">🔊 Voice</button></div><button class="secondary" style="width:100%;margin-top:10px" onclick="answer('both')">💬🔊 Text + Voice</button><button style="width:100%;margin-top:10px" onclick="answer(settings.askMode||'text')">Use my default: <span id="askDefaultLabel">Text</span></button><div id="askStatus" class="notice">Ask Nexus something about your saved items.</div><div id="answer" class="card hidden"></div></div></div>
 
 <div class="modal" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')"><div class="sheet"><h2>Nexus Settings</h2><div class="muted">Control how Nexus understands, organizes, and formats your life.</div>
 <div class="section">Understanding</div><div class="card">
@@ -125,123 +125,144 @@ function setStatus(msg,kind='notice'){const el=document.getElementById('tellStat
 
 document.getElementById('photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!settings.documentScan){setStatus('Document intelligence is turned off in Settings.','danger');return}const box=document.getElementById('photoBox');const url=URL.createObjectURL(f);box.innerHTML=`<img class="preview" src="${url}"><div class="notice">Scanning document… Nexus will pull out important dates, payments, appointments and required actions.</div>`;try{const reader=new FileReader();const dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f)});const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl,now:now().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Document scan failed');const extracted=Array.isArray(data.items)?data.items:[];if(!extracted.length){box.innerHTML+='<div class="notice">Nexus scanned the document but did not find a clear action or deadline.</div>';return}extracted.forEach((x,i)=>addStructuredItem(x,'Document'+(data.document_title?` · ${data.document_title}`:'')));box.innerHTML+=`<div class="notice success"><b>${extracted.length} item${extracted.length>1?'s':''} added to Nexus.</b><br>${extracted.map(x=>escapeHtml(x.title)).join('<br>')}</div>`}catch(err){box.innerHTML+='<div class="notice danger">'+escapeHtml(err.message)+'</div>'}});
 
-let sharedRecognition=null;
-let recognitionPurpose=null;
-let recognitionBusy=false;
-let recognitionRetry=false;
-function getSpeechRecognition(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
-function stopSharedRecognition(){if(sharedRecognition){try{sharedRecognition.abort()}catch(_){} sharedRecognition=null}recognitionBusy=false;recognitionPurpose=null;recognitionRetry=false}
-async function ensureMicPermission(){
-  // iPhone/Safari can expose microphone permission separately from speech recognition.
-  // Ask for the permission explicitly first, then release the stream before starting recognition.
-  try{
-    if(navigator.mediaDevices?.getUserMedia){
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      stream.getTracks().forEach(t=>t.stop());
-    }
-  }catch(_){/* SpeechRecognition may still work if permission was already granted. */}
+let mediaRecorder=null;
+let mediaStream=null;
+let recordedChunks=[];
+let recordingPurpose=null;
+let recordingMime='';
+let recordingStartedAt=0;
+
+function supportedAudioMime(){
+  const candidates=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+  for(const m of candidates){try{if(window.MediaRecorder?.isTypeSupported?.(m))return m}catch(_){}}
+  return '';
 }
-async function startSharedRecognition(purpose){
-  const SpeechRecognition=getSpeechRecognition();
-  if(!SpeechRecognition)return false;
-  if(recognitionBusy)stopSharedRecognition();
+function setVoiceButton(purpose,recording){
+  const id=purpose==='ask'?'askVoiceBtn':'tellVoiceBtn';
+  const b=document.getElementById(id);
+  if(!b)return;
+  b.textContent=recording?'⏹️ Stop recording':(purpose==='ask'?'🎙️ Ask by voice':'🎙️ Tell Nexus');
+}
+function setVoiceStatus(purpose,msg,kind='notice'){
+  const el=document.getElementById(purpose==='ask'?'askStatus':'tellStatus');
+  el.textContent=msg;
+  el.className=kind==='danger'?'notice danger':kind==='success'?'notice success':'notice';
+}
+function stopAudioStream(){if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}}
+async function toggleVoice(purpose){
+  if(mediaRecorder && mediaRecorder.state==='recording' && recordingPurpose===purpose){
+    mediaRecorder.stop();
+    return;
+  }
+  if(mediaRecorder && mediaRecorder.state==='recording'){try{mediaRecorder.stop()}catch(_){} }
   try{
-    await ensureMicPermission();
-  }catch(_){}
-  try{
-    sharedRecognition=new SpeechRecognition();
-    sharedRecognition.lang=navigator.language||'en-US';
-    sharedRecognition.continuous=false;
-    sharedRecognition.interimResults=false;
-    recognitionPurpose=purpose;
-    recognitionBusy=true;
-    sharedRecognition.onresult=async e=>{
-      const transcript=e.results?.[0]?.[0]?.transcript?.trim()||'';
-      const why=recognitionPurpose;
-      recognitionBusy=false;
-      recognitionPurpose=null;
-      sharedRecognition=null;
-      recognitionRetry=false;
-      if(!transcript){
-        if(why==='tell')setStatus('I did not catch that. Please try again.','danger');
-        else{document.getElementById('askStatus').textContent='I did not catch that. Please try again.';document.getElementById('askStatus').className='notice danger'}
-        return;
-      }
-      if(why==='tell'){
-        document.getElementById('text').value=transcript;
-        await saveInput();
-        speakNexusConfirmation(transcript);
-      }else if(why==='ask'){
-        document.getElementById('question').value=transcript;
-        answer(settings.askMode||'text');
-      }
+    if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
+      setVoiceStatus(purpose,'Audio recording is not available in this browser. Please use Type question.','danger');
+      return;
+    }
+    mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recordingMime=supportedAudioMime();
+    mediaRecorder=recordingMime?new MediaRecorder(mediaStream,{mimeType:recordingMime}):new MediaRecorder(mediaStream);
+    recordedChunks=[];
+    recordingPurpose=purpose;
+    recordingStartedAt=Date.now();
+    mediaRecorder.ondataavailable=e=>{if(e.data?.size)recordedChunks.push(e.data)};
+    mediaRecorder.onerror=()=>{
+      stopAudioStream(); mediaRecorder=null; recordingPurpose=null; setVoiceButton(purpose,false);
+      setVoiceStatus(purpose,'Nexus could not record the microphone. Please try again.','danger');
     };
-    sharedRecognition.onerror=async e=>{
-      const code=e.error||'unknown';
-      const why=recognitionPurpose;
-      recognitionBusy=false;
-      recognitionPurpose=null;
-      sharedRecognition=null;
-      // Some iOS Safari builds briefly return service-not-allowed immediately after the
-      // permission handoff. Retry once, using the same shared path as Tell Nexus.
-      if(code==='service-not-allowed' && !recognitionRetry){
-        recognitionRetry=true;
-        const ok=await startSharedRecognition(why);
-        if(ok){
-          if(why==='tell')setStatus('🎙️ Tell Nexus is listening… Speak naturally.','success');
-          else{document.getElementById('askStatus').textContent='🎙️ Listening… Ask Nexus naturally.';document.getElementById('askStatus').className='notice success'}
-          return;
+    mediaRecorder.onstop=async()=>{
+      const purposeDone=recordingPurpose;
+      const mime=mediaRecorder?.mimeType||recordingMime||'audio/mp4';
+      mediaRecorder=null;
+      stopAudioStream();
+      setVoiceButton(purposeDone,false);
+      recordingPurpose=null;
+      const blob=new Blob(recordedChunks,{type:mime});
+      if(blob.size<1000){setVoiceStatus(purposeDone,'I did not capture enough audio. Please try again.','danger');return;}
+      if(Date.now()-recordingStartedAt<500){setVoiceStatus(purposeDone,'Please speak for a moment, then stop recording.','danger');return;}
+      try{
+        setVoiceStatus(purposeDone,'⏳ Transcribing your voice…','success');
+        const dataUrl=await blobToDataURL(blob);
+        const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:dataUrl,mimeType:mime,language:navigator.language||'en-US'})});
+        const data=await r.json();
+        if(!r.ok)throw new Error(data.error||'Voice transcription failed');
+        const transcript=String(data.transcript||'').trim();
+        if(!transcript)throw new Error('Nexus could not hear a clear sentence.');
+        if(purposeDone==='ask'){
+          document.getElementById('question').value=transcript;
+          setVoiceStatus('ask',`Heard: “${transcript}”`,'success');
+          answer(settings.askMode||'text');
+        }else{
+          document.getElementById('text').value=transcript;
+          await saveInput();
+          speakNexusConfirmation(transcript);
         }
+      }catch(err){
+        setVoiceStatus(purposeDone,err.message||'Voice processing failed. Please try again.','danger');
       }
-      recognitionRetry=false;
-      const msg=code==='service-not-allowed'
-        ? 'microphone permission is allowed, but Safari speech recognition is unavailable right now. Please tap the microphone again, or use Type question.'
-        : 'microphone error: '+code+'. Please try again.';
-      if(why==='tell')setStatus('Tel Nexus '+msg,'danger');
-      else{document.getElementById('askStatus').textContent='Ask Nexus '+msg;document.getElementById('askStatus').className='notice danger'}
     };
-    sharedRecognition.onend=()=>{
-      recognitionBusy=false;
-      if(!sharedRecognition){return}
-      sharedRecognition=null;
-      recognitionPurpose=null;
-    };
-    sharedRecognition.start();
-    return true;
-  }catch(e){
-    stopSharedRecognition();
-    return false;
+    mediaRecorder.start();
+    setVoiceButton(purpose,true);
+    setVoiceStatus(purpose,purpose==='ask'?'🎙️ Listening… Ask Nexus naturally.':'🎙️ Listening… Tell Nexus what you want to do.','success');
+  }catch(err){
+    stopAudioStream();mediaRecorder=null;recordingPurpose=null;setVoiceButton(purpose,false);
+    setVoiceStatus(purpose,'Microphone could not start. Please allow microphone access and try again.','danger');
   }
 }
-async function startVoice(){
-  if(!settings.voiceActions){alert('Voice actions are turned off in Settings.');return}
-  if(!getSpeechRecognition()){setStatus('Tel Nexus voice input is not available in this browser. Please type the request instead.','danger');return}
-  setStatus('🎙️ Tell Nexus is listening… Speak naturally.','success');
-  if(!(await startSharedRecognition('tell')))setStatus('Tel Nexus could not start voice input. Please try again.','danger');
+function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
+
+function speakNexusConfirmation(raw){try{const x=localUnderstand(raw);if('speechSynthesis' in window){window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Added ${x.title}${x.date?` for ${new Date(x.date+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}`:''}.`))}}catch(_){} }
+
+function queryDateInfo(q){
+  const lower=String(q||'').toLowerCase();
+  const today=new Date();
+  const todayIso=localDateISO(today);
+  if(/\btomorrow\b/.test(lower)){const d=new Date(today);d.setDate(d.getDate()+1);return {date:localDateISO(d),label:dateText(d)};}
+  if(/\btoday\b|\bthis morning\b|\btonight\b/.test(lower))return {date:todayIso,label:dateText(today)};
+  const m=lower.match(/\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?\b/);
+  if(m){
+    const names=['january','february','march','april','may','june','july','august','september','october','november','december'];
+    const word=m[0].split(/\s+/)[0]; const mon=names.findIndex(n=>n.startsWith(word))+1;
+    let d=new Date(Number(m[2]||today.getFullYear()),mon-1,Number(m[1]));
+    if(!m[2] && d < new Date(today.getFullYear(),today.getMonth(),today.getDate())) d.setFullYear(today.getFullYear()+1);
+    return {date:localDateISO(d),label:dateText(d)};
+  }
+  const n=lower.match(/\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}))?\b/);
+  if(n){let d=new Date(Number(n[3]||today.getFullYear()),Number(n[1])-1,Number(n[2]));if(!n[3]&&d<new Date(today.getFullYear(),today.getMonth(),today.getDate()))d.setFullYear(today.getFullYear()+1);return {date:localDateISO(d),label:dateText(d)};}
+  return null;
 }
-function speakNexusConfirmation(raw){try{const x=localUnderstand(raw);if('speechSynthesis' in window)window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Added ${x.title}${x.date?` for ${new Date(x.date+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}`:''}.`))}catch(_){} }
+function dateRangeForWeek(q){
+  if(!/\bthis week\b|\bweek\b/.test(String(q||'').toLowerCase()))return null;
+  const d=new Date(); const day=d.getDay(); const delta=(day+6)%7; const start=new Date(d); start.setDate(d.getDate()-delta); start.setHours(0,0,0,0); const end=new Date(start); end.setDate(start.getDate()+6); return {start:localDateISO(start),end:localDateISO(end)};
+}
 function buildAnswer(q){
   const lower=String(q||'').toLowerCase();
-  const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99:99').localeCompare(b.time||'99:99'));
-  const today=isoToday();
-  const todayItems=active.filter(x=>!x.date||x.date===today);
-  const appointments=items.filter(x=>x.type==='appointment'&&!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
-  const high=active.filter(x=>x.priority==='high');
-  if(!active.length)return 'You have nothing currently saved in Nexus.';
-  if(lower.includes('today')||lower.includes('this morning')||lower.includes('tonight')){
-    return todayItems.length?'Today: '+todayItems.slice(0,6).map(formatItemForAnswer).join('; ')+'.':'Nothing is scheduled for today.';
+  const allActive=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99:99').localeCompare(b.time||'99:99'));
+  if(!allActive.length)return 'You have nothing currently saved in Nexus.';
+  const qDate=queryDateInfo(lower);
+  if(qDate){
+    const matching=allActive.filter(x=>x.date===qDate.date);
+    return matching.length?`${qDate.label}: ${matching.map(formatItemForAnswer).join('; ')}.`:`Nothing is scheduled for ${qDate.label}.`;
+  }
+  const week=dateRangeForWeek(lower);
+  if(week){
+    const matching=allActive.filter(x=>x.date&&x.date>=week.start&&x.date<=week.end);
+    return matching.length?`This week: ${matching.map(formatItemForAnswer).join('; ')}.`:'Your week is clear.';
   }
   if(lower.includes('appointment')||lower.includes('appointments')||lower.includes('dentist')||lower.includes('doctor')){
+    const appointments=allActive.filter(x=>x.type==='appointment');
     return appointments.length?'Upcoming appointments: '+appointments.slice(0,7).map(formatItemForAnswer).join('; ')+'.':'You have no upcoming appointments.';
   }
   if(lower.includes('important')||lower.includes('urgent')||lower.includes('attention')||lower.includes('forget')||lower.includes('miss')){
+    const high=allActive.filter(x=>x.priority==='high');
     return high.length?'Things needing your attention: '+high.slice(0,7).map(formatItemForAnswer).join('; ')+'.':'Nothing is currently marked high priority.';
   }
-  if(lower.includes('week')){
-    const withDates=active.filter(x=>x.date).slice(0,7);
-    return withDates.length?'This week in Nexus: '+withDates.map(formatItemForAnswer).join('; ')+'.':'Your week is clear.';
+  if(lower.includes('today')||lower.includes('this morning')||lower.includes('tonight')){
+    const todayItems=allActive.filter(x=>!x.date||x.date===isoToday());
+    return todayItems.length?'Today: '+todayItems.slice(0,6).map(formatItemForAnswer).join('; ')+'.':'Nothing is scheduled for today.';
   }
-  return 'Based on what Nexus currently knows: '+active.slice(0,7).map(formatItemForAnswer).join('; ')+'.';
+  return 'Based on what Nexus currently knows: '+allActive.slice(0,7).map(formatItemForAnswer).join('; ')+'.';
 }
 function formatItemForAnswer(x){let s=x.title;if(x.date){const d=new Date(x.date+'T12:00:00');s+=' — '+d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}if(x.time)s+=' at '+formatTime(x.time);return s}
 function showAskAnswer(msg){const a=document.getElementById('answer');a.classList.remove('hidden');a.innerHTML='<b>Nexus</b><p>'+escapeHtml(msg)+'</p>';return a}
@@ -260,17 +281,6 @@ function answer(mode='text'){
     }
   }
 }
-async function startAskVoice(){
-  const SpeechRecognition=getSpeechRecognition();
-  if(!SpeechRecognition){document.getElementById('askStatus').textContent='Voice input is not available in this browser. Please type your question.';document.getElementById('askStatus').className='notice danger';return}
-  document.getElementById('askStatus').textContent='🎙️ Listening… Ask Nexus naturally.';
-  document.getElementById('askStatus').className='notice success';
-  if(!(await startSharedRecognition('ask'))){
-    document.getElementById('askStatus').textContent='Could not start Ask Nexus voice input. Please try again.';
-    document.getElementById('askStatus').className='notice danger';
-  }
-}
-
 
 render();setInterval(()=>render(),60000);
 </script>

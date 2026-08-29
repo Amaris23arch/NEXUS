@@ -68,34 +68,56 @@ function openTell(){document.getElementById('tellModal').classList.add('show');d
 function openAsk(){document.getElementById('askModal').classList.add('show');document.getElementById('askStatus').className='notice';document.getElementById('askStatus').textContent='Ask Nexus something about your saved items.';document.getElementById('askDefaultLabel').textContent=(settings.askMode||'text')==='voice'?'Voice':(settings.askMode||'text')==='both'?'Text + Voice':'Text'};function openSettings(){document.getElementById('settingsModal').classList.add('show');updateSettingsUI()};function closeModal(id){document.getElementById(id).classList.remove('show')}
 function clearAll(){if(confirm('Clear all Nexus items?')){items=[];save()}}
 
-function localUnderstand(text){const raw=String(text||'').trim();const lower=raw.toLowerCase();const today=new Date();let date=null,time=null;
+function normalizeUserText(raw){return String(raw||'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'\"').replace(/\s+/g,' ').trim()}
+function stripCommandLanguage(text){return String(text||'').replace(/^\s*(?:hey\s+)?nexus(?:[, :]+)?/i,'').replace(/^\s*(?:can you|could you|would you|please|will you)\s+/i,'').replace(/^\s*(?:put|add|create|make|set|schedule|book)\s+(?:me\s+)?(?:an?\s+)?/i,'').trim()}
+function titleCase(s){return String(s||'').trim().split(/\s+/).map(w=>w? w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():'').join(' ')}
+function localUnderstand(text){
+  const raw=normalizeUserText(text); const lower=raw.toLowerCase(); const today=new Date(); let date=null,time=null;
   if(/\btomorrow\b/.test(lower)){const d=new Date(today);d.setDate(d.getDate()+1);date=localDateISO(d)}
   else if(/\btoday\b/.test(lower)){date=localDateISO(today)}
   else {
     const m=lower.match(/\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(\d{4}))?\b/);
     const n=lower.match(/\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}))?\b/);
-    if(m){
-      const names=['january','february','march','april','may','june','july','august','september','october','november','december'];
-      const word=m[0].split(/\s+/)[0];
-      const mon=names.findIndex(n=>n.startsWith(word))+1;
-      const y=Number(m[2]||today.getFullYear());
-      let d=new Date(y,mon-1,Number(m[1]));
-      if(!m[2] && d<new Date(today.getFullYear(),today.getMonth(),today.getDate())) d.setFullYear(today.getFullYear()+1);
-      date=localDateISO(d);
-    } else if(n){
-      const mon=Number(n[1]), day=Number(n[2]), y=Number(n[3]||today.getFullYear());
-      let d=new Date(y,mon-1,day);
-      if(!n[3] && d<new Date(today.getFullYear(),today.getMonth(),today.getDate())) d.setFullYear(today.getFullYear()+1);
-      date=localDateISO(d);
-    }
+    if(m){const names=['january','february','march','april','may','june','july','august','september','october','november','december'];const word=m[0].split(/\s+/)[0];const mon=names.findIndex(n=>n.startsWith(word))+1;let d=new Date(Number(m[2]||today.getFullYear()),mon-1,Number(m[1]));if(!m[2]&&d<new Date(today.getFullYear(),today.getMonth(),today.getDate()))d.setFullYear(today.getFullYear()+1);date=localDateISO(d)}
+    else if(n){let d=new Date(Number(n[3]||today.getFullYear()),Number(n[1])-1,Number(n[2]));if(!n[3]&&d<new Date(today.getFullYear(),today.getMonth(),today.getDate()))d.setFullYear(today.getFullYear()+1);date=localDateISO(d)}
   }
   const tm=lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/); if(tm){let h=Number(tm[1]);const min=Number(tm[2]||0);if(tm[3]==='pm'&&h<12)h+=12;if(tm[3]==='am'&&h===12)h=0;time=String(h).padStart(2,'0')+':'+String(min).padStart(2,'0')}
-  let type='note'; if(/\b(appointment|dentist|doctor|clinic|meeting|visit|consultation)\b/.test(lower)) type='appointment'; else if(/\b(remind|reminder|remember|don't forget)\b/.test(lower)) type='reminder'; else if(/\b(buy|pay|submit|send|call|finish|book|schedule|renew|apply|prepare|bring|pick up|pickup)\b/.test(lower)) type='task';
-  let title; if(/\b(teeth?|dentist|dental)\b/.test(lower)) title='Dental Appointment'; else if(/\bdoctor|clinic|hospital\b/.test(lower)) title='Medical Appointment'; else if(type==='appointment' && /\bmeeting\b/.test(lower)) title='Meeting'; else if(type==='task') {let core=raw.replace(/^\s*(nexus[, ]*)?/i,'').replace(/^can you /i,'').replace(/^please /i,'').replace(/\b(on|at|for|tomorrow|today|this|next)\b.*$/i,'').trim(); title=core?core.charAt(0).toUpperCase()+core.slice(1).replace(/\.$/,''):'Task'} else if(type==='reminder'){let core=raw.replace(/^\s*(nexus[, ]*)?/i,'').replace(/^can you /i,'').replace(/^please /i,'').replace(/^remind me (to )?/i,'').trim(); title=core.charAt(0).toUpperCase()+core.slice(1).replace(/\.$/,'')} else {title=raw.replace(/^\s*(nexus[, ]*)?/i,'').replace(/^can you /i,'').replace(/^please /i,'').trim(); title=title.charAt(0).toUpperCase()+title.slice(1).replace(/\.$/,'')}
+  let type='note';
+  if(/\b(appointment|dentist|dental|doctor|clinic|hospital|meeting|visit|consultation|checkup)\b/.test(lower))type='appointment';
+  else if(/\b(remind|reminder|remember|don't forget|follow up)\b/.test(lower))type='reminder';
+  else if(/\b(buy|pay|submit|send|call|finish|book|schedule|renew|apply|prepare|bring|pick up|pickup)\b/.test(lower))type='task';
+
+  let title='New Item';
+  const core=stripCommandLanguage(raw)
+    .replace(/\b(?:an?\s+)?(?:appointment|appt|schedule)\b/ig,' ')
+    .replace(/\b(?:for|on|at|in)\b.*$/i,' ')
+    .replace(/\b(?:tomorrow|today|tonight|this\s+(?:morning|afternoon|evening)|next\s+\w+)\b/ig,' ')
+    .replace(/\b(?:please|me|my|the)\b/ig,' ')
+    .replace(/[.,!?]+/g,' ')
+    .replace(/\s+/g,' ').trim();
+
+  if(/\b(teeth?|tooth|dentist|dental)\b/.test(lower)) title='Dental Appointment';
+  else if(/\b(?:doctor|clinic|hospital|medical|checkup)\b/.test(lower)) title='Medical Appointment';
+  else if(/\bmeeting\b/.test(lower)){
+    const who=core.replace(/\bmeeting\b/ig,'').trim();
+    title=who&&who.length<50?`Meeting with ${titleCase(who)}`:'Meeting';
+  }
+  else if(type==='appointment') title=core?`${titleCase(core)} Appointment`:'Appointment';
+  else if(type==='task') title=core?titleCase(core):'Task';
+  else if(type==='reminder') title=titleCase(core.replace(/^remind me(?: to)?\s*/i,'')).replace(/^(?:to\s+)/i,'')||'Reminder';
+  else title=titleCase(core)||titleCase(stripCommandLanguage(raw))||'Note';
+
   const priority=/\b(urgent|important|asap|deadline|due|must)\b/.test(lower)?'high':'normal';
-  return {type,title:title||'New Item',description:professionalDescription(raw,type),date,time,priority};
+  const description=professionalDescription(raw,type,title);
+  return {type,title,description,date,time,priority};
 }
-function professionalDescription(raw,type){const clean=String(raw).replace(/^\s*(nexus[, ]*)?/i,'').trim();if(type==='appointment')return 'Appointment scheduled from your request.';if(type==='task')return 'Task created from your request.';if(type==='reminder')return 'Reminder created from your request.';return clean;}
+function professionalDescription(raw,type,title){
+  const clean=normalizeUserText(raw);
+  if(type==='appointment')return `${title} scheduled${clean.match(/\b(?:tomorrow|today)\b/i)?' according to your request':''}.`;
+  if(type==='task')return `${title} added as a task.`;
+  if(type==='reminder')return `${title} added as a reminder.`;
+  return clean;
+}
 async function saveInput(){
   const t=document.getElementById('text').value.trim();
   if(!t){alert('Tell Nexus something first.');return}

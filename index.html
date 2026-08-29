@@ -125,32 +125,101 @@ function setStatus(msg,kind='notice'){const el=document.getElementById('tellStat
 
 document.getElementById('photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!settings.documentScan){setStatus('Document intelligence is turned off in Settings.','danger');return}const box=document.getElementById('photoBox');const url=URL.createObjectURL(f);box.innerHTML=`<img class="preview" src="${url}"><div class="notice">Scanning document… Nexus will pull out important dates, payments, appointments and required actions.</div>`;try{const reader=new FileReader();const dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f)});const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl,now:now().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Document scan failed');const extracted=Array.isArray(data.items)?data.items:[];if(!extracted.length){box.innerHTML+='<div class="notice">Nexus scanned the document but did not find a clear action or deadline.</div>';return}extracted.forEach((x,i)=>addStructuredItem(x,'Document'+(data.document_title?` · ${data.document_title}`:'')));box.innerHTML+=`<div class="notice success"><b>${extracted.length} item${extracted.length>1?'s':''} added to Nexus.</b><br>${extracted.map(x=>escapeHtml(x.title)).join('<br>')}</div>`}catch(err){box.innerHTML+='<div class="notice danger">'+escapeHtml(err.message)+'</div>'}});
 
-let tellRecognition=null;
+let sharedRecognition=null;
+let recognitionPurpose=null;
+let recognitionBusy=false;
+let recognitionRetry=false;
+function getSpeechRecognition(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function stopSharedRecognition(){if(sharedRecognition){try{sharedRecognition.abort()}catch(_){} sharedRecognition=null}recognitionBusy=false;recognitionPurpose=null;recognitionRetry=false}
+async function ensureMicPermission(){
+  // iPhone/Safari can expose microphone permission separately from speech recognition.
+  // Ask for the permission explicitly first, then release the stream before starting recognition.
+  try{
+    if(navigator.mediaDevices?.getUserMedia){
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      stream.getTracks().forEach(t=>t.stop());
+    }
+  }catch(_){/* SpeechRecognition may still work if permission was already granted. */}
+}
+async function startSharedRecognition(purpose){
+  const SpeechRecognition=getSpeechRecognition();
+  if(!SpeechRecognition)return false;
+  if(recognitionBusy)stopSharedRecognition();
+  try{
+    await ensureMicPermission();
+  }catch(_){}
+  try{
+    sharedRecognition=new SpeechRecognition();
+    sharedRecognition.lang=navigator.language||'en-US';
+    sharedRecognition.continuous=false;
+    sharedRecognition.interimResults=false;
+    recognitionPurpose=purpose;
+    recognitionBusy=true;
+    sharedRecognition.onresult=async e=>{
+      const transcript=e.results?.[0]?.[0]?.transcript?.trim()||'';
+      const why=recognitionPurpose;
+      recognitionBusy=false;
+      recognitionPurpose=null;
+      sharedRecognition=null;
+      recognitionRetry=false;
+      if(!transcript){
+        if(why==='tell')setStatus('I did not catch that. Please try again.','danger');
+        else{document.getElementById('askStatus').textContent='I did not catch that. Please try again.';document.getElementById('askStatus').className='notice danger'}
+        return;
+      }
+      if(why==='tell'){
+        document.getElementById('text').value=transcript;
+        await saveInput();
+        speakNexusConfirmation(transcript);
+      }else if(why==='ask'){
+        document.getElementById('question').value=transcript;
+        answer(settings.askMode||'text');
+      }
+    };
+    sharedRecognition.onerror=async e=>{
+      const code=e.error||'unknown';
+      const why=recognitionPurpose;
+      recognitionBusy=false;
+      recognitionPurpose=null;
+      sharedRecognition=null;
+      // Some iOS Safari builds briefly return service-not-allowed immediately after the
+      // permission handoff. Retry once, using the same shared path as Tell Nexus.
+      if(code==='service-not-allowed' && !recognitionRetry){
+        recognitionRetry=true;
+        const ok=await startSharedRecognition(why);
+        if(ok){
+          if(why==='tell')setStatus('🎙️ Tell Nexus is listening… Speak naturally.','success');
+          else{document.getElementById('askStatus').textContent='🎙️ Listening… Ask Nexus naturally.';document.getElementById('askStatus').className='notice success'}
+          return;
+        }
+      }
+      recognitionRetry=false;
+      const msg=code==='service-not-allowed'
+        ? 'microphone permission is allowed, but Safari speech recognition is unavailable right now. Please tap the microphone again, or use Type question.'
+        : 'microphone error: '+code+'. Please try again.';
+      if(why==='tell')setStatus('Tel Nexus '+msg,'danger');
+      else{document.getElementById('askStatus').textContent='Ask Nexus '+msg;document.getElementById('askStatus').className='notice danger'}
+    };
+    sharedRecognition.onend=()=>{
+      recognitionBusy=false;
+      if(!sharedRecognition){return}
+      sharedRecognition=null;
+      recognitionPurpose=null;
+    };
+    sharedRecognition.start();
+    return true;
+  }catch(e){
+    stopSharedRecognition();
+    return false;
+  }
+}
 async function startVoice(){
   if(!settings.voiceActions){alert('Voice actions are turned off in Settings.');return}
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SpeechRecognition){setStatus('Tel Nexus voice input is not available in this browser. Please type the request instead.','danger');return}
-  try{
-    if(tellRecognition){try{tellRecognition.abort()}catch(_){} }
-    tellRecognition=new SpeechRecognition();
-    tellRecognition.lang=navigator.language||'en-US';
-    tellRecognition.continuous=false;
-    tellRecognition.interimResults=false;
-    setStatus('🎙️ Tell Nexus is listening… Speak naturally.','success');
-    tellRecognition.onresult=async e=>{
-      const transcript=e.results?.[0]?.[0]?.transcript?.trim()||'';
-      if(!transcript){setStatus('I did not catch that. Please try again.','danger');return}
-      document.getElementById('text').value=transcript;
-      await saveInput();
-      speakNexusConfirmation(transcript);
-    };
-    tellRecognition.onerror=e=>setStatus('Tel Nexus microphone error: '+(e.error||'please try again'),'danger');
-    tellRecognition.onend=()=>{};
-    tellRecognition.start();
-  }catch(e){setStatus('Tel Nexus could not start voice input. Please try again.','danger')}
+  if(!getSpeechRecognition()){setStatus('Tel Nexus voice input is not available in this browser. Please type the request instead.','danger');return}
+  setStatus('🎙️ Tell Nexus is listening… Speak naturally.','success');
+  if(!(await startSharedRecognition('tell')))setStatus('Tel Nexus could not start voice input. Please try again.','danger');
 }
-function speakNexusConfirmation(raw){try{const x=localUnderstand(raw);if('speechSynthesis' in window)window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Added ${x.title}${x.date?` for ${new Date(x.date+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}`:''}.`))}catch(_){}}
-let askRecognition=null;
+function speakNexusConfirmation(raw){try{const x=localUnderstand(raw);if('speechSynthesis' in window)window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Added ${x.title}${x.date?` for ${new Date(x.date+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}`:''}.`))}catch(_){} }
 function buildAnswer(q){
   const lower=String(q||'').toLowerCase();
   const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99:99').localeCompare(b.time||'99:99'));
@@ -191,26 +260,17 @@ function answer(mode='text'){
     }
   }
 }
-function startAskVoice(){
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+async function startAskVoice(){
+  const SpeechRecognition=getSpeechRecognition();
   if(!SpeechRecognition){document.getElementById('askStatus').textContent='Voice input is not available in this browser. Please type your question.';document.getElementById('askStatus').className='notice danger';return}
-  try{
-    if(askRecognition){try{askRecognition.abort()}catch(_){} }
-    askRecognition=new SpeechRecognition();
-    askRecognition.lang=navigator.language||'en-US';
-    askRecognition.continuous=false;
-    askRecognition.interimResults=false;
-    document.getElementById('askStatus').textContent='🎙️ Listening… Ask Nexus naturally.';
-    document.getElementById('askStatus').className='notice success';
-    askRecognition.onresult=e=>{
-      const transcript=e.results?.[0]?.[0]?.transcript?.trim()||'';
-      document.getElementById('question').value=transcript;
-      if(transcript) answer('text'); else {document.getElementById('askStatus').textContent='I did not catch that. Please try again.';document.getElementById('askStatus').className='notice danger';}
-    };
-    askRecognition.onerror=e=>{document.getElementById('askStatus').textContent='Ask Nexus microphone error: '+(e.error||'please try again');document.getElementById('askStatus').className='notice danger'};
-    askRecognition.start();
-  }catch(e){document.getElementById('askStatus').textContent='Could not start voice input. Please try again.';document.getElementById('askStatus').className='notice danger'}
+  document.getElementById('askStatus').textContent='🎙️ Listening… Ask Nexus naturally.';
+  document.getElementById('askStatus').className='notice success';
+  if(!(await startSharedRecognition('ask'))){
+    document.getElementById('askStatus').textContent='Could not start Ask Nexus voice input. Please try again.';
+    document.getElementById('askStatus').className='notice danger';
+  }
 }
+
 
 render();setInterval(()=>render(),60000);
 </script>

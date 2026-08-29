@@ -1,73 +1,271 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#11131a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json"><title>NEXUS — Life OS</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>NEXUS — Private Life OS</title>
 <style>
-:root{--bg:#f4f5f8;--ink:#151720;--muted:#727787;--card:#fff;--line:#e4e6ec;--violet:#7668ff;--blue:#48a6ff;--mint:#39c7a0;--coral:#ff806f;--gold:#f0b94f;--navy:#151722;--shadow:0 18px 50px rgba(20,23,34,.09)}*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:620px;margin:auto;padding:14px 16px 110px}.top{display:flex;justify-content:space-between;align-items:center}.brand{display:flex;gap:10px;align-items:center;font-weight:900;letter-spacing:.08em}.mark{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#796cff,#43a9ff);color:white;display:grid;place-items:center;box-shadow:0 10px 26px rgba(89,108,255,.3)}.privacy{font-size:11px;font-weight:800;background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 11px}.hello{margin:24px 2px 5px;font-size:32px;line-height:1.04;letter-spacing:-.04em}.date{color:var(--muted);font-size:13px}.hero{margin-top:18px;border-radius:30px;padding:23px;background:radial-gradient(circle at 90% 10%,rgba(117,105,255,.7),transparent 33%),linear-gradient(135deg,#11131b,#242638 65%,#39466d);color:white;box-shadow:0 22px 55px rgba(25,28,43,.22);overflow:hidden;position:relative}.hero small{text-transform:uppercase;letter-spacing:.14em;opacity:.65;font-weight:800}.hero h2{margin:6px 0;font-size:25px}.hero p{margin:0;color:rgba(255,255,255,.78);line-height:1.45;font-size:14px}.stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);padding:9px 11px;border-radius:14px;font-size:12px}.section{margin-top:25px}.sectionHead{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}.sectionTitle{font-size:13px;text-transform:uppercase;letter-spacing:.12em;font-weight:900;color:#626875}.sectionNote{font-size:11px;color:var(--muted)}.surface{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.item{display:grid;grid-template-columns:12px 1fr auto;gap:11px;padding:16px;border-bottom:1px solid var(--line);align-items:start}.item:last-child{border-bottom:0}.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--violet)}.dot.appointment{background:var(--coral)}.dot.reminder{background:var(--gold)}.dot.task{background:var(--blue)}.dot.note{background:var(--mint)}.title{font-size:16px;font-weight:850}.desc{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}.meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:#686e7b}.pill{padding:5px 8px;border-radius:999px;background:#f0f1f5}.done{border:1px solid var(--line);background:white;border-radius:12px;padding:8px 10px;font-size:11px;font-weight:850}.completed{opacity:.55}.completed .title{text-decoration:line-through}.empty{padding:28px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink);margin-bottom:5px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action{border:0;color:#fff;text-align:left;min-height:112px;padding:17px;border-radius:23px;box-shadow:var(--shadow)}.action .ico{font-size:25px}.action b{display:block;margin-top:13px;font-size:15px}.action span{display:block;font-size:11px;opacity:.8;margin-top:4px}.tell{background:linear-gradient(145deg,#ff806f,#ffb65f)}.ask{background:linear-gradient(145deg,#7164ff,#48a6ff)}.scan{background:linear-gradient(145deg,#35bfa0,#74d7bb)}.check{background:linear-gradient(145deg,#3b3f4c,#707788)}.bottom{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 14px;background:rgba(244,245,248,.86);backdrop-filter:blur(20px);z-index:30;border-top:1px solid rgba(220,222,230,.8)}.bottomInner{max-width:620px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}.bottom button{border:0;border-radius:18px;padding:15px;font-weight:900;background:#15161d;color:white}.bottom button.alt{background:white;color:#15161d;border:1px solid var(--line)}.modal{position:fixed;inset:0;background:rgba(10,12,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:80}.modal.show{display:flex}.sheet{width:min(620px,100%);max-height:92vh;overflow:auto;background:#fbfbfd;border-radius:30px 30px 0 0;padding:22px 18px 34px}.sheetTop{display:flex;justify-content:space-between;gap:12px}.sheet h2{margin:0;font-size:28px;letter-spacing:-.04em}.close{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#fff}.muted{color:var(--muted);line-height:1.45}.input{width:100%;margin-top:13px;border:1px solid var(--line);background:white;border-radius:17px;padding:14px;outline:none}.textarea{min-height:130px;resize:vertical}.choiceGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.choice{border:1px solid var(--line);background:white;border-radius:16px;padding:13px;font-weight:850}.choice.active{background:#15161d;color:white;border-color:#15161d}.full{width:100%;border:0;border-radius:17px;background:#15161d;color:white;padding:15px;font-weight:900;margin-top:10px}.full.alt{background:white;color:#15161d;border:1px solid var(--line)}.status{margin-top:12px;padding:13px 14px;border-radius:15px;background:#f0f1f5;font-size:13px}.status.good{background:#eaf8f3;color:#237d66}.status.bad{background:#fff0ed;color:#a04434}.answer{margin-top:13px;background:white;border:1px solid var(--line);border-radius:22px;padding:18px}.answerTag{font-size:11px;color:var(--violet);font-weight:900;text-transform:uppercase;letter-spacing:.1em}.answerText{margin-top:7px;line-height:1.5;font-size:16px;white-space:pre-wrap}.langGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.lang{padding:13px;border:1px solid var(--line);background:white;border-radius:15px;text-align:left}.lang.active{border-color:#15161d;box-shadow:0 0 0 2px #15161d inset}.switchRow{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.toggle{width:50px;height:29px;border:0;border-radius:99px;background:#d8dbe2;padding:3px}.toggle i{display:block;width:23px;height:23px;background:white;border-radius:50%;transition:.2s}.toggle.on{background:#15161d}.toggle.on i{transform:translateX(21px)}.briefing{margin-top:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#eeeaff,#e7f5ff);border:1px solid #dfdcff}.briefing b{font-size:14px}.briefing p{margin:7px 0 0;color:#505665;line-height:1.45;font-size:13px}.hidden{display:none!important}@media(max-width:410px){.hello{font-size:28px}.item{grid-template-columns:10px 1fr auto}.actions{gap:9px}.action{padding:15px}}
-</style></head>
-<body><div class="app">
-<header class="top"><div class="brand"><div class="mark">N</div><span>NEXUS</span></div><div class="privacy">🔒 PRIVATE LIFE OS</div></header>
-<h1 class="hello" id="hello">Good morning, Sam.</h1><div class="date" id="dateLine"></div>
-<section class="hero"><small id="heroLabel">Your day, with you</small><h2 id="heroTitle">Let's make today clear.</h2><p id="heroText">Nexus turns natural words into organized life actions, then helps you follow through.</p><div class="stats"><div class="stat" id="sToday">0 today</div><div class="stat" id="sUpcoming">0 upcoming</div><div class="stat" id="sAttention">0 open</div></div></section>
-<div class="section"><div class="sectionHead"><div class="sectionTitle" id="todayTitle">Today</div><div class="sectionNote" id="todayNote"></div></div><div class="surface" id="todayList"></div></div>
-<div class="section"><div class="sectionHead"><div class="sectionTitle" id="attentionTitle">Needs your attention</div></div><div class="surface" id="attentionList"></div></div>
-<div class="section"><div class="sectionHead"><div class="sectionTitle" id="actionsTitle">Quick actions</div></div><div class="actions"><button class="action tell" onclick="openTell()"><div class="ico">🎙️</div><b id="tellLabel">Tell Nexus</b><span id="tellSub">Speak or type naturally</span></button><button class="action ask" onclick="openAsk()"><div class="ico">🧠</div><b id="askLabel">Ask Nexus</b><span id="askSub">Ask about your life</span></button><button class="action scan" onclick="openScan()"><div class="ico">📄</div><b id="scanLabel">Scan</b><span id="scanSub">Turn documents into actions</span></button><button class="action check" onclick="openSettings()"><div class="ico">⚙️</div><b id="settingsLabel">Life settings</b><span id="settingsSub">Language & check-ins</span></button></div></div>
-<div id="briefingBanner"></div></div>
-<nav class="bottom"><div class="bottomInner"><button onclick="openTell()">＋ <span id="bottomTell">Tell Nexus</span></button><button class="alt" onclick="openAsk()">🧠 <span id="bottomAsk">Ask Nexus</span></button></div></nav>
+:root{
+  --bg:#f5f7fb;--surface:rgba(255,255,255,.88);--text:#101828;--muted:#667085;
+  --line:#e4e7ec;--primary:#635bff;--primary2:#8b5cf6;--mint:#18b981;--blue:#3b82f6;
+  --orange:#f59e0b;--danger:#ef4444;--shadow:0 18px 55px rgba(16,24,40,.10);
+  --radius:24px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;background:
+radial-gradient(circle at 10% 0%,rgba(99,91,255,.15),transparent 30%),
+radial-gradient(circle at 95% 15%,rgba(24,185,129,.12),transparent 28%),var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:920px;margin:auto;padding:env(safe-area-inset-top) 18px calc(112px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.02em}
+.mark{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:0 9px 25px rgba(99,91,255,.28)}
+.privacy{font-size:11px;color:var(--muted);background:rgba(255,255,255,.7);padding:8px 11px;border:1px solid var(--line);border-radius:999px}
+.hero{padding:22px 0 18px}
+.eyebrow{font-size:13px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.12em}
+h1{font-size:clamp(30px,7vw,52px);line-height:1.03;margin:8px 0 10px;letter-spacing:-.045em}
+.hero p{font-size:16px;color:var(--muted);margin:0;line-height:1.55}
+.brief{margin:12px 0 22px;padding:18px 19px;border-radius:22px;background:linear-gradient(135deg,#171b3a,#4b42a6);color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.brief:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-70px;top:-90px;background:rgba(255,255,255,.12)}
+.brief strong{display:block;font-size:18px;margin-bottom:5px}.brief span{opacity:.82;font-size:14px}
+.section{margin-top:25px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-title{font-size:13px;font-weight:800;letter-spacing:.13em;color:#475467;text-transform:uppercase}
+.count{font-size:12px;color:var(--muted)}
+.cards{display:grid;gap:12px}
+.card{background:var(--surface);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.85);border-radius:22px;padding:17px;box-shadow:0 8px 30px rgba(16,24,40,.06);display:flex;gap:13px;align-items:flex-start}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--primary);margin-top:7px;flex:0 0 auto;box-shadow:0 0 0 5px rgba(99,91,255,.10)}
+.card-main{min-width:0;flex:1}.card-title{font-weight:750;font-size:17px;line-height:1.3}.card-desc{color:var(--muted);font-size:14px;margin-top:5px;line-height:1.45}
+.meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.pill{font-size:11px;padding:6px 9px;border-radius:999px;background:#f2f4f7;color:#475467}
+.card-actions{display:flex;gap:7px;align-items:center}.done{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font-weight:700}.done:hover{border-color:var(--primary);color:var(--primary)}
+.empty{padding:28px;text-align:center;color:var(--muted);background:rgba(255,255,255,.72);border:1px dashed var(--line);border-radius:22px}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.quick button{border:0;padding:16px;border-radius:19px;text-align:left;color:#fff;box-shadow:0 12px 25px rgba(16,24,40,.09);font-weight:750}.q1{background:linear-gradient(135deg,#635bff,#8b5cf6)}.q2{background:linear-gradient(135deg,#3b82f6,#06b6d4)}.q3{background:linear-gradient(135deg,#18b981,#10b981)}.q4{background:linear-gradient(135deg,#f59e0b,#f97316)}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(245,247,251,.96) 25%);z-index:20}
+.composer{max-width:920px;margin:auto;background:#111318;color:#fff;border-radius:22px;padding:7px;display:flex;align-items:center;gap:7px;box-shadow:0 15px 45px rgba(16,24,40,.25)}
+.composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;padding:13px 10px;font-size:16px}.composer input::placeholder{color:#98a2b3}
+.icon{width:44px;height:44px;border-radius:15px;border:0;background:#252832;color:#fff;display:grid;place-items:center;font-size:19px}.send{background:linear-gradient(135deg,var(--primary),var(--primary2))}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(8px);z-index:50;align-items:flex-end}
+.modal.show{display:flex}.sheet{width:100%;max-width:920px;margin:auto 0 0;background:#fff;border-radius:30px 30px 0 0;padding:22px 18px calc(24px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheet h2{margin:0;font-size:25px}.close{border:0;background:#f2f4f7;width:38px;height:38px;border-radius:50%}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:18px;padding:14px;outline:none;resize:vertical}.primary{width:100%;border:0;border-radius:17px;padding:14px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;font-weight:800;margin-top:10px}
+.status{font-size:13px;color:var(--muted);margin:10px 0}.settings-grid{display:grid;gap:12px}.setting{padding:14px;border:1px solid var(--line);border-radius:17px}.setting label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:700}.setting select{width:100%;border:0;outline:0;background:#f8fafc;padding:10px;border-radius:11px}
+.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%) translateY(-20px);opacity:0;pointer-events:none;background:#101828;color:#fff;padding:11px 15px;border-radius:999px;font-size:13px;z-index:80;transition:.25s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:700px){.quick{grid-template-columns:repeat(4,1fr)}.app{padding-left:28px;padding-right:28px}.bottom{padding-left:28px;padding-right:28px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="mark">N</div><span>NEXUS</span></div>
+    <div class="privacy">🔒 PRIVATE LIFE OS</div>
+  </header>
 
-<div class="modal" id="tellModal" onclick="backdrop(event,'tellModal')"><div class="sheet"><div class="sheetTop"><div><h2 id="tellTitle">Tell Nexus</h2><div class="muted" id="tellHint">Speak naturally or type it exactly how you would say it. Nexus will clean it up before saving.</div></div><button class="close" onclick="closeModal('tellModal')">✕</button></div><div class="choiceGrid"><button class="choice active" id="tellVoiceMode" onclick="setTellInput('voice')">🎙️ Voice</button><button class="choice" id="tellTypeMode" onclick="setTellInput('type')">⌨️ Type</button></div><textarea id="tellInput" class="input textarea" placeholder="e.g. please remind me to call the bank tomorrow morning"></textarea><button class="full" id="tellVoiceBtn" onclick="recordFor('tell')">🎙️ Start recording</button><button class="full" onclick="saveTell()">Add to Nexus</button><div id="tellStatus"></div><div id="tellPreview" class="briefing hidden"></div></div></div>
+  <section class="hero">
+    <div class="eyebrow" id="dateLabel">Today</div>
+    <h1 id="hello">Good morning, Sam.</h1>
+    <p id="heroText">Let's make today clear, calm, and manageable.</p>
+  </section>
 
-<div class="modal" id="askModal" onclick="backdrop(event,'askModal')"><div class="sheet"><div class="sheetTop"><div><h2 id="askTitle">Ask Nexus</h2><div class="muted" id="askHint">Ask about one thing, one date, or your whole day. Nexus should answer only what you asked.</div></div><button class="close" onclick="closeModal('askModal')">✕</button></div><div class="choiceGrid"><button class="choice active" id="askVoiceMode" onclick="setAskInput('voice')">🎙️ Ask by voice</button><button class="choice" id="askTypeMode" onclick="setAskInput('type')">⌨️ Type question</button></div><textarea id="askInput" class="input textarea" placeholder="What do I have on September 1?"></textarea><button class="full" id="askVoiceBtn" onclick="recordFor('ask')">🎙️ Start recording</button><div class="sectionTitle" style="margin-top:17px" id="replyTitle">Reply</div><div class="choiceGrid"><button class="choice active" id="replyText" onclick="setReply('text')">💬 Text</button><button class="choice" id="replyVoice" onclick="setReply('voice')">🔊 Voice</button><button class="choice" id="replyBoth" onclick="setReply('both')" style="grid-column:1/-1">💬🔊 Text + Voice</button></div><button class="full" onclick="askNexus()">Ask Nexus</button><div id="askStatus"></div><div id="askAnswer"></div></div></div>
+  <div class="brief" id="brief">
+    <strong id="briefTitle">Your day, at a glance</strong>
+    <span id="briefText">Tell NEXUS what matters. I'll organize it for you.</span>
+  </div>
 
-<div class="modal" id="scanModal" onclick="backdrop(event,'scanModal')"><div class="sheet"><div class="sheetTop"><div><h2>Scan a document</h2><div class="muted">Upload a document image and Nexus will extract actionable items.</div></div><button class="close" onclick="closeModal('scanModal')">✕</button></div><input id="scanFile" class="input" type="file" accept="image/*" onchange="scanDocument()"><div id="scanStatus"></div><div id="scanResult"></div></div></div>
+  <section class="section">
+    <div class="section-head"><div class="section-title">Needs your attention</div><div class="count" id="attentionCount"></div></div>
+    <div class="cards" id="attention"></div>
+  </section>
 
-<div class="modal" id="settingsModal" onclick="backdrop(event,'settingsModal')"><div class="sheet"><div class="sheetTop"><div><h2>Life settings</h2><div class="muted">Make Nexus feel like your assistant.</div></div><button class="close" onclick="closeModal('settingsModal')">✕</button></div><div class="sectionTitle" style="margin-top:20px">Language</div><div class="langGrid" id="langGrid"></div><div class="switchRow"><div><b>Morning briefing</b><div class="muted" style="font-size:12px">Prepare a spoken daily briefing when you open Nexus in the morning.</div></div><button class="toggle" id="briefToggle" onclick="toggleSetting('briefing')"><i></i></button></div><div class="switchRow"><div><b>12 PM check-in</b><div class="muted" style="font-size:12px">Ask whether today's open tasks are done or should move forward.</div></div><button class="toggle" id="checkToggle" onclick="toggleSetting('checkin')"><i></i></button></div><button class="full alt" onclick="requestNotifications()">🔔 Allow Nexus notifications</button><div id="settingsStatus"></div><div class="briefing"><b>Privacy note</b><p>Your life data in this version is stored in this browser. Gemini is used only when a cloud voice/document feature is requested and a Gemini API key is configured on your server.</p></div></div></div>
+  <section class="section">
+    <div class="section-head"><div class="section-title">Coming up</div><div class="count" id="upcomingCount"></div></div>
+    <div class="cards" id="upcoming"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div class="section-title">Quick actions</div></div>
+    <div class="quick">
+      <button class="q1" onclick="openTell('Plan my day')">✨ Plan my day</button>
+      <button class="q2" onclick="openTell('What do I need to do today?')">📅 Today's plan</button>
+      <button class="q3" onclick="openTell('Add a task')">✓ Add something</button>
+      <button class="q4" onclick="openSettings()">⚙️ NEXUS settings</button>
+    </div>
+  </section>
+</div>
+
+<div class="bottom">
+  <div class="composer">
+    <button class="icon" title="Voice" onclick="startVoice()">🎙️</button>
+    <input id="tellInput" autocomplete="off" placeholder="Tell NEXUS anything…" onkeydown="if(event.key==='Enter') submitTell()">
+    <button class="icon send" title="Send" onclick="submitTell()">↑</button>
+  </div>
+</div>
+
+<div class="modal" id="tellModal" onclick="if(event.target===this)closeModal('tellModal')">
+  <div class="sheet">
+    <div class="sheet-head"><h2>Talk to NEXUS</h2><button class="close" onclick="closeModal('tellModal')">×</button></div>
+    <textarea id="tellBox" placeholder="Tell me what you need…"></textarea>
+    <div class="status" id="tellStatus">NEXUS will understand the intent and show the cleaned result — not your messy original wording.</div>
+    <button class="primary" onclick="submitSheet()">Send to NEXUS</button>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+  <div class="sheet">
+    <div class="sheet-head"><h2>Life settings</h2><button class="close" onclick="closeModal('settingsModal')">×</button></div>
+    <div class="settings-grid">
+      <div class="setting"><label>LANGUAGE</label><select id="language" onchange="saveSettings()">
+        <option value="en">English</option><option value="ja">日本語</option><option value="id">Bahasa Indonesia</option><option value="fil">Filipino</option>
+      </select></div>
+      <div class="setting"><label>MORNING BRIEFING</label><select id="morning" onchange="saveSettings()"><option value="on">On</option><option value="off">Off</option></select></div>
+      <div class="setting"><label>MIDDAY CHECK-IN</label><select id="midday" onchange="saveSettings()"><option value="on">On</option><option value="off">Off</option></select></div>
+    </div>
+    <button class="primary" onclick="requestNotifications()">Enable notifications</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 
 <script>
-const LANGS={en:{name:'English',flag:'🇺🇸'},ja:{name:'日本語',flag:'🇯🇵'},id:{name:'Bahasa Indonesia',flag:'🇮🇩'},fil:{name:'Filipino',flag:'🇵🇭'}};
-const T={en:{today:'Today',attention:'Needs your attention',actions:'Quick actions',tell:'Tell Nexus',tellSub:'Speak or type naturally',ask:'Ask Nexus',askSub:'Ask about your life',scan:'Scan',scanSub:'Turn documents into actions',settings:'Life settings',settingsSub:'Language & check-ins',open:'open',todayNone:'Nothing scheduled today.',attentionNone:'Nothing needs your attention.',good:'Good',morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',brief:'Here’s what we’re working on today.',reply:'Reply'},ja:{today:'今日',attention:'要対応',actions:'クイックアクション',tell:'NEXUSに伝える',tellSub:'自然に話す・入力する',ask:'NEXUSに質問',askSub:'生活について質問',scan:'スキャン',scanSub:'書類を行動に変える',settings:'Life設定',settingsSub:'言語・チェックイン',open:'未完了',todayNone:'今日は予定がありません。',attentionNone:'対応が必要なことはありません。',good:'こんにちは',morning:'おはようございます',afternoon:'こんにちは',evening:'こんばんは',brief:'今日やることを確認しましょう。',reply:'返信'},id:{today:'Hari ini',attention:'Perlu perhatian',actions:'Aksi cepat',tell:'Bicara ke Nexus',tellSub:'Bicara atau ketik secara alami',ask:'Tanya Nexus',askSub:'Tanya tentang hidupmu',scan:'Pindai',scanSub:'Ubah dokumen menjadi tindakan',settings:'Pengaturan Life',settingsSub:'Bahasa & check-in',open:'terbuka',todayNone:'Tidak ada jadwal hari ini.',attentionNone:'Tidak ada yang perlu diperhatikan.',good:'Selamat',morning:'Selamat pagi',afternoon:'Selamat siang',evening:'Selamat sore',brief:'Ini yang akan kita kerjakan hari ini.',reply:'Balasan'},fil:{today:'Ngayon',attention:'Kailangan ng atensyon',actions:'Mabilis na aksyon',tell:'Sabihin kay Nexus',tellSub:'Magsalita o mag-type nang natural',ask:'Tanungin si Nexus',askSub:'Magtanong tungkol sa buhay mo',scan:'I-scan',scanSub:'Gawing aksyon ang dokumento',settings:'Life settings',settingsSub:'Wika & check-in',open:'bukas',todayNone:'Walang naka-schedule ngayon.',attentionNone:'Walang kailangang asikasuhin.',good:'Magandang',morning:'Magandang umaga',afternoon:'Magandang hapon',evening:'Magandang gabi',brief:'Ito ang mga gagawin natin ngayon.',reply:'Sagot'}};
-let lang=localStorage.nxLang||'en', replyMode='text', tellInputMode='voice', askInputMode='voice', recording=null, recChunks=[];
-const sample=[{id:'1',title:'Dental Appointment',desc:'Teeth appointment',date:datePlus(3),time:null,type:'appointment',priority:'normal',done:false},{id:'2',title:'Night Shift',desc:'Night shift',date:datePlus(1),time:null,type:'task',priority:'normal',done:false},{id:'3',title:'Call Max Tom',desc:'Call Max Tom',date:null,time:null,type:'task',priority:'normal',done:false}];
-let items=JSON.parse(localStorage.nxItems||'null')||sample; if(!localStorage.nxItems)localStorage.nxItems=JSON.stringify(items);
-function localISO(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function datePlus(n){const d=new Date();d.setDate(d.getDate()+n);return localISO(d)}
-function todayISO(){return localISO()}
-function fmtDate(x){if(!x)return 'No date';return new Intl.DateTimeFormat(lang==='ja'?'ja-JP':lang==='id'?'id-ID':lang==='fil'?'en-PH':'en-US',{month:'short',day:'numeric',year:'numeric'}).format(new Date(x+'T12:00:00'))}
-function t(k){return T[lang][k]||T.en[k]}
-function greeting(){const h=new Date().getHours();if(h<12)return t('morning');if(h<18)return t('afternoon');return t('evening')}
-function render(){document.documentElement.lang=lang;document.getElementById('hello').textContent=greeting()+', Sam.';document.getElementById('dateLine').textContent=new Intl.DateTimeFormat(lang==='ja'?'ja-JP':lang==='id'?'id-ID':'en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());['todayTitle','todayNote','attentionTitle','actionsTitle'].forEach((id,i)=>{if(i===0)document.getElementById(id).textContent=t('today');if(i===1)document.getElementById(id).textContent='';if(i===2)document.getElementById(id).textContent=t('attention');if(i===3)document.getElementById(id).textContent=t('actions')});document.getElementById('tellLabel').textContent=t('tell');document.getElementById('tellSub').textContent=t('tellSub');document.getElementById('askLabel').textContent=t('ask');document.getElementById('askSub').textContent=t('askSub');document.getElementById('scanLabel').textContent=t('scan');document.getElementById('scanSub').textContent=t('scanSub');document.getElementById('settingsLabel').textContent=t('settings');document.getElementById('settingsSub').textContent=t('settingsSub');document.getElementById('bottomTell').textContent=t('tell');document.getElementById('bottomAsk').textContent=t('ask');const today=items.filter(x=>!x.done&&x.date===todayISO());const open=items.filter(x=>!x.done);const upcoming=items.filter(x=>!x.done&&x.date&&x.date>todayISO());document.getElementById('sToday').textContent=today.length+' '+t('today').toLowerCase();document.getElementById('sUpcoming').textContent=upcoming.length+' upcoming';document.getElementById('sAttention').textContent=open.length+' '+t('open');document.getElementById('todayNote').textContent=today.length?today.length+' items':'';document.getElementById('todayList').innerHTML=listHTML(today,t('todayNone'));document.getElementById('attentionList').innerHTML=listHTML(open.filter(x=>x.priority==='high'||(x.date&&x.date<=todayISO())),t('attentionNone'));updateBriefingBanner();}
-function listHTML(arr,empty){if(!arr.length)return '<div class="empty"><b>'+empty+'</b></div>';return arr.map(x=>`<div class="item ${x.done?'completed':''}"><div class="dot ${x.type}"></div><div><div class="title">${esc(x.title)}</div><div class="desc">${esc(x.desc||'')}</div><div class="meta"><span class="pill">${x.date?fmtDate(x.date):'No date'}</span><span class="pill">${esc(x.type||'task')}</span>${x.time?`<span class="pill">${x.time}</span>`:''}</div></div><button class="done" onclick="toggleDone('${x.id}')">${x.done?'Undo':'Done'}</button></div>`).join('')}
-function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-function toggleDone(id){const x=items.find(a=>a.id===id);if(x){x.done=!x.done;save();render()}}
-function save(){localStorage.nxItems=JSON.stringify(items)}
-function openModal(id){document.getElementById(id).classList.add('show')}function closeModal(id){document.getElementById(id).classList.remove('show')}function backdrop(e,id){if(e.target.id===id)closeModal(id)}
-function openTell(){document.getElementById('tellInput').value='';document.getElementById('tellStatus').innerHTML='';document.getElementById('tellPreview').classList.add('hidden');setTellInput('voice');openModal('tellModal')}
-function openAsk(){document.getElementById('askInput').value='';document.getElementById('askStatus').innerHTML='';document.getElementById('askAnswer').innerHTML='';setAskInput('voice');openModal('askModal')}
-function openScan(){document.getElementById('scanStatus').innerHTML='';document.getElementById('scanResult').innerHTML='';openModal('scanModal')}
-function openSettings(){renderSettings();openModal('settingsModal')}
-function setTellInput(m){tellInputMode=m;document.getElementById('tellVoiceMode').classList.toggle('active',m==='voice');document.getElementById('tellTypeMode').classList.toggle('active',m==='type');document.getElementById('tellVoiceBtn').classList.toggle('hidden',m!=='voice');document.getElementById('tellInput').focus()}
-function setAskInput(m){askInputMode=m;document.getElementById('askVoiceMode').classList.toggle('active',m==='voice');document.getElementById('askTypeMode').classList.toggle('active',m==='type');document.getElementById('askVoiceBtn').classList.toggle('hidden',m!=='voice');document.getElementById('askInput').focus()}
-function setReply(m){replyMode=m;['text','voice','both'].forEach(x=>document.getElementById('reply'+x[0].toUpperCase()+x.slice(1))?.classList.toggle('active',x===m));document.getElementById('replyText').classList.toggle('active',m==='text');document.getElementById('replyVoice').classList.toggle('active',m==='voice');document.getElementById('replyBoth').classList.toggle('active',m==='both')}
-async function recordFor(kind){if(recording){recording.stop();return}if(!navigator.mediaDevices?.getUserMedia){setStatus(kind,'Microphone recording is unavailable in this browser. Use Type question.','bad');return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(x=>MediaRecorder.isTypeSupported?.(x))||'';recording=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);recChunks=[];recording.ondataavailable=e=>e.data.size&&recChunks.push(e.data);recording.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(recChunks,{type:recording.mimeType||'audio/mp4'});recording=null;setStatus(kind,'Transcribing…','');try{const data=await blobData(blob);const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:data,mimeType:blob.type,language:lang})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Voice service failed');document.getElementById(kind==='tell'?'tellInput':'askInput').value=j.transcript||'';setStatus(kind,'Voice captured.','good')}catch(e){setStatus(kind,e.message,'bad')}};recording.start();setStatus(kind,'Listening… tap the microphone button again to stop.','');}catch(e){setStatus(kind,'Microphone permission was not available. Check Safari website microphone permission.','bad')}}
-function setStatus(kind,msg,type){const el=document.getElementById(kind==='tell'?'tellStatus':'askStatus');el.innerHTML=`<div class="status ${type||''}">${esc(msg)}</div>`}
-function blobData(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)})}
-function professionalize(raw){const s=raw.trim();const low=s.toLowerCase();let type=low.includes('appointment')||low.includes('dentist')||low.includes('doctor')?'appointment':low.includes('remind')||low.includes('reminder')?'reminder':'task';let date=null;let time=null;const tomorrow=/\btomorrow\b/i.test(s);if(tomorrow){date=datePlus(1)}const m=s.match(/\b(?:sep(?:tember)?|sept)\s*(\d{1,2})(?:,?\s*(\d{4}))?/i);if(m){date=`${m[2]||new Date().getFullYear()}-${String(new Date(`${m[2]||new Date().getFullYear()}-09-01`).getMonth()+1).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`}const dm=s.match(/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(\d{1,2})(?:,?\s*(\d{4}))?/i);if(dm){const year=dm[2]||new Date().getFullYear();const d=new Date(`${dm[0]} ${year}`);if(!isNaN(d))date=localISO(d)}const tm=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);if(tm){let h=+tm[1];if(tm[3].toLowerCase()==='pm'&&h<12)h+=12;if(tm[3].toLowerCase()==='am'&&h===12)h=0;time=String(h).padStart(2,'0')+':'+(tm[2]||'00')}let title=s.replace(/\b(?:please|nexus|axis|put|add|for me|can you|could you|remind me to|remind me|schedule|make|a|an|the|tomorrow|today|this|on|at|for)\b/gi,' ').replace(/\s+/g,' ').trim();if(type==='appointment'){if(/teeth|tooth|dent/i.test(s))title='Dental Appointment';else if(/doctor|clinic|medical/i.test(s))title='Medical Appointment';else title='Appointment'}else{title=title.replace(/\b(?:sep(?:tember)?|sept|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*\d{1,2}(?:,?\s*\d{4})?/gi,'').replace(/\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/gi,'').trim();if(!title)title=type==='reminder'?'Reminder':'Task';title=title.charAt(0).toUpperCase()+title.slice(1)}return{title,desc:raw,date,time,type,priority:'normal'}}
-function saveTell(){const raw=document.getElementById('tellInput').value.trim();if(!raw){setStatus('tell','Tell Nexus what you want me to do.','bad');return}const p=professionalize(raw);document.getElementById('tellPreview').classList.remove('hidden');document.getElementById('tellPreview').innerHTML=`<b>${esc(p.title)}</b><p>${p.date?esc(fmtDate(p.date)):'No date'}${p.time?' · '+p.time:''} · ${esc(p.type)}</p>`;items.push({id:crypto.randomUUID?.()||Date.now().toString(),...p,done:false});save();render();setStatus('tell','Saved professionally to Nexus.','good');}
-function queryItems(q){const s=q.toLowerCase().trim();const all=items.filter(x=>!x.done);let pool=all;const dateMatch=s.match(/\b(?:sep(?:tember)?|sept)\s*(\d{1,2})/);if(/\btomorrow\b/.test(s))pool=all.filter(x=>x.date===datePlus(1));else if(/\btoday\b/.test(s))pool=all.filter(x=>x.date===todayISO());else if(dateMatch){const year=new Date().getFullYear();const d=`${year}-09-${String(dateMatch[1]).padStart(2,'0')}`;pool=all.filter(x=>x.date===d)}else if(/\bthis week\b/.test(s)){const now=new Date(),end=new Date(now);end.setDate(now.getDate()+6);pool=all.filter(x=>x.date&&new Date(x.date+'T12:00:00')<=end&&new Date(x.date+'T12:00:00')>=new Date(todayISO()+'T12:00:00'))}if(/appointment|dentist|doctor/.test(s))pool=pool.filter(x=>x.type==='appointment');if(/task|things? to do|do today/.test(s)&&!/appointment/.test(s))pool=pool.filter(x=>x.type==='task'||x.type==='reminder');return pool}
-function answer(q){const found=queryItems(q);if(!found.length)return lang==='ja'?'その条件に一致する未完了の予定はありません。':lang==='id'?'Tidak ada item terbuka yang cocok dengan pertanyaan itu.':lang==='fil'?'Walang bukas na item na tumutugma sa tanong na iyon.':'I don’t have any open items matching that question.';return found.map(x=>`${x.title}${x.date?' — '+fmtDate(x.date):''}${x.time?' at '+x.time:''}`).join('\n')}
-async function askNexus(){const q=document.getElementById('askInput').value.trim();if(!q){setStatus('ask','Ask me a question first.','bad');return}const a=answer(q);document.getElementById('askAnswer').innerHTML=`<div class="answer"><div class="answerTag">Nexus</div><div class="answerText">${esc(a)}</div></div>`;setStatus('ask','Answered only the relevant items.','good');if(replyMode==='voice'||replyMode==='both')speak(a)}
-function speak(text){if(!('speechSynthesis'in window)){setStatus('ask','Voice playback is not available on this browser.','bad');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang={en:'en-US',ja:'ja-JP',id:'id-ID',fil:'en-PH'}[lang];speechSynthesis.speak(u)}
-async function scanDocument(){const f=document.getElementById('scanFile').files[0];if(!f)return;setScan('Scanning…','');const data=await blobData(f);try{const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:data,now:new Date().toString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Scan failed');(j.items||[]).forEach(x=>items.push({id:crypto.randomUUID?.()||Date.now()+Math.random(),...x,done:false}));save();render();setScan('Document understood and added to Nexus.','good');document.getElementById('scanResult').innerHTML=(j.items||[]).map(x=>`<div class="answer"><b>${esc(x.title)}</b><div class="muted">${esc(x.date||'No date')} · ${esc(x.type||'task')}</div></div>`).join('');}catch(e){setScan(e.message,'bad')}}
-function setScan(msg,type){document.getElementById('scanStatus').innerHTML=`<div class="status ${type||''}">${esc(msg)}</div>`}
-function renderSettings(){document.getElementById('langGrid').innerHTML=Object.entries(LANGS).map(([k,v])=>`<button class="lang ${lang===k?'active':''}" onclick="setLang('${k}')">${v.flag} ${v.name}</button>`).join('');syncToggle('briefToggle',localStorage.nxBrief!=='0');syncToggle('checkToggle',localStorage.nxCheck!=='0')}
-function setLang(k){lang=k;localStorage.nxLang=k;render();renderSettings();}
-function syncToggle(id,on){document.getElementById(id).classList.toggle('on',on)}function toggleSetting(k){const key=k==='briefing'?'nxBrief':'nxCheck';localStorage[key]=localStorage[key]==='0'?'1':'0';renderSettings()}
-async function requestNotifications(){if(!('Notification'in window)){document.getElementById('settingsStatus').innerHTML='<div class="status bad">Notifications are not supported here.</div>';return}const p=await Notification.requestPermission();document.getElementById('settingsStatus').innerHTML=`<div class="status ${p==='granted'?'good':'bad'}">Notification permission: ${p}</div>`}
-function updateBriefingBanner(){if(localStorage.nxBrief==='0'){document.getElementById('briefingBanner').innerHTML='';return}const today=items.filter(x=>!x.done&&x.date===todayISO());if(!today.length){document.getElementById('briefingBanner').innerHTML='';return}document.getElementById('briefingBanner').innerHTML=`<div class="briefing"><b>${esc(t('brief'))}</b><p>${esc(today.map(x=>x.title).join(' · '))}</p><button class="full" onclick="speakBriefing()">🔊 ${lang==='ja'?'今日のブリーフィングを聞く':'Play morning briefing'}</button></div>`}
-function speakBriefing(){const today=items.filter(x=>!x.done&&x.date===todayISO());const text=(lang==='ja'?'おはようございます、Sam。今日やることは':'Good morning, Sam. Here’s what we’re working on today:')+' '+today.map(x=>x.title).join(', ')+'.';speak(text)}
-function middayCheck(){if(localStorage.nxCheck==='0')return;const h=new Date().getHours(),m=new Date().getMinutes();if(h===12&&m<2){const due=items.filter(x=>!x.done&&x.date===todayISO());if(due.length){const msg=`Nexus check-in: ${due.length} task${due.length>1?'s':''} still open today. Are you done, or should we move forward?`;if('Notification'in window&&Notification.permission==='granted')new Notification('NEXUS — Quick check-in',{body:msg});else{const b=document.getElementById('briefingBanner');b.innerHTML=`<div class="briefing"><b>🕛 NEXUS check-in</b><p>${esc(msg)}</p><button class="full" onclick="openAsk()">Tell Nexus</button></div>`}}}}
-setInterval(middayCheck,60000);render();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+const LANGS={
+ en:{name:"English",today:"Today",attention:"Needs your attention",coming:"Coming up",quick:"Quick actions",placeholder:"Tell NEXUS anything…",morning:"Good morning, Sam.",hero:"Let's make today clear, calm, and manageable.",brief:"Your day, at a glance",empty:"Nothing needs your attention right now.",done:"Done"},
+ ja:{name:"日本語",today:"今日",attention:"確認が必要",coming:"これから",quick:"クイックアクション",placeholder:"NEXUSに何でも話してください…",morning:"おはようございます、Samさん。",hero:"今日を分かりやすく、落ち着いて進めましょう。",brief:"今日の概要",empty:"今すぐ確認が必要なことはありません。",done:"完了"},
+ id:{name:"Bahasa Indonesia",today:"Hari ini",attention:"Perlu perhatian",coming:"Akan datang",quick:"Aksi cepat",placeholder:"Ceritakan apa saja kepada NEXUS…",morning:"Selamat pagi, Sam.",hero:"Mari membuat hari ini lebih jelas dan tenang.",brief:"Ringkasan harimu",empty:"Tidak ada yang perlu diperhatikan sekarang.",done:"Selesai"},
+ fil:{name:"Filipino",today:"Ngayon",attention:"Kailangan ng pansin",coming:"Mga susunod",quick:"Mabilis na aksyon",placeholder:"Sabihin mo kahit ano kay NEXUS…",morning:"Magandang umaga, Sam.",hero:"Gawin nating malinaw at maayos ang araw mo.",brief:"Buod ng araw mo",empty:"Walang kailangang asikasuhin ngayon.",done:"Tapos"}
+};
+let settings=JSON.parse(localStorage.getItem("nexusSettings")||'{"language":"en","morning":"on","midday":"on"}');
+let items=JSON.parse(localStorage.getItem("nexusItems")||"[]");
+
+const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const localDate=(d=new Date())=>d.toLocaleDateString(settings.language==="ja"?"ja-JP":settings.language==="id"?"id-ID":settings.language==="fil"?"en-PH":"en-US",{month:"short",day:"numeric"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+function t(){return LANGS[settings.language]||LANGS.en}
+function render(){
+ const L=t();
+ document.documentElement.lang=settings.language==="ja"?"ja":settings.language==="id"?"id":settings.language==="fil"?"fil":"en";
+ document.getElementById("dateLabel").textContent=new Date().toLocaleDateString(document.documentElement.lang,{weekday:"long",month:"long",day:"numeric"});
+ document.getElementById("hello").textContent=L.morning;
+ document.getElementById("heroText").textContent=L.hero;
+ document.getElementById("briefTitle").textContent=L.brief;
+ document.getElementById("tellInput").placeholder=L.placeholder;
+ const pending=items.filter(x=>!x.done);
+ const today=pending.filter(x=>x.date===todayISO());
+ const later=pending.filter(x=>x.date!==todayISO());
+ document.getElementById("attentionCount").textContent=today.length?today.length+"":""; 
+ document.getElementById("upcomingCount").textContent=later.length?later.length:"";
+ renderList("attention",today,L);
+ renderList("upcoming",later,L);
+ document.querySelectorAll(".section-title")[0].textContent=L.attention;
+ document.querySelectorAll(".section-title")[1].textContent=L.coming;
+ document.querySelectorAll(".section-title")[2].textContent=L.quick;
+ updateBrief(pending);
+}
+function renderList(id,arr,L){
+ const el=document.getElementById(id);
+ if(!arr.length){el.innerHTML='<div class="empty">'+L.empty+"</div>";return}
+ el.innerHTML=arr.map(x=>`
+ <article class="card">
+  <div class="dot"></div><div class="card-main">
+   <div class="card-title">${esc(x.title||"Untitled")}</div>
+   ${x.desc?'<div class="card-desc">'+esc(x.desc)+"</div>":""}
+   <div class="meta">${x.date?'<span class="pill">📅 '+esc(formatDate(x.date))+"</span>":""}${x.time?'<span class="pill">⏰ '+esc(x.time)+"</span>":""}<span class="pill">${esc(x.type||"task")}</span></div>
+  </div>
+  <div class="card-actions"><button class="done" onclick="toggleDone('${esc(x.id)}')">${L.done}</button></div>
+ </article>`).join("");
+}
+function formatDate(s){if(s===todayISO())return t().today;const d=new Date(s+"T12:00:00");return localDate(d)}
+function updateBrief(pending){
+ const today=pending.filter(x=>x.date===todayISO());
+ document.getElementById("briefText").textContent=today.length
+  ? `${today.length} ${today.length===1?"thing":"things"} planned for today. NEXUS has them organized for you.`
+  : "You're clear for now. Tell NEXUS what you want to add, plan, or remember.";
+}
+function save(){localStorage.setItem("nexusItems",JSON.stringify(items));render()}
+function toggleDone(id){items=items.map(x=>x.id===id?{...x,done:true}:x);save();toast("Done ✓")}
+function toast(msg){const e=document.getElementById("toast");e.textContent=msg;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
+function openTell(prefill=""){document.getElementById("tellBox").value=prefill;document.getElementById("tellStatus").textContent="NEXUS will understand the intent and show the cleaned result — not your messy original wording.";document.getElementById("tellModal").classList.add("show");setTimeout(()=>document.getElementById("tellBox").focus(),100)}
+function openSettings(){document.getElementById("language").value=settings.language;document.getElementById("morning").value=settings.morning;document.getElementById("midday").value=settings.midday;document.getElementById("settingsModal").classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function saveSettings(){settings.language=document.getElementById("language").value;settings.morning=document.getElementById("morning").value;settings.midday=document.getElementById("midday").value;localStorage.setItem("nexusSettings",JSON.stringify(settings));render();toast("NEXUS settings saved")}
+async function submitTell(){const v=document.getElementById("tellInput").value.trim();if(!v)return;document.getElementById("tellInput").value="";await processInput(v)}
+async function submitSheet(){const v=document.getElementById("tellBox").value.trim();if(!v)return;document.getElementById("tellStatus").textContent="NEXUS is understanding that…";await processInput(v,true)}
+async function processInput(raw,fromSheet=false){
+ try{
+  const r=await fetch("/api/understand",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:raw,now:new Date().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})});
+  if(!r.ok)throw new Error("understand");
+  const data=await r.json();
+  const normalized=normalizeResult(data,raw);
+  if(normalized.items?.length){items=[...items,...normalized.items];save();toast("NEXUS organized it for you ✓");}
+  else if(normalized.message){toast(normalized.message);speak(normalized.message)}
+  else toast("NEXUS understood you.");
+ }catch(e){
+  const fallback=localInterpret(raw);
+  if(fallback){items.push(fallback);save();toast("Added and cleaned up ✓")}
+  else {toast("NEXUS couldn't process that yet.");speak("I couldn't process that yet. Please try again.");}
+ }
+ if(fromSheet)closeModal("tellModal");
+}
+function normalizeResult(data,raw){
+ if(Array.isArray(data))return {items:data};
+ if(data?.items&&Array.isArray(data.items))return {items:data.items};
+ if(data?.item)return {items:[data.item]};
+ if(data?.title||data?.date||data?.type)return {items:[{...data,id:crypto.randomUUID?crypto.randomUUID():Date.now()+"",done:false}]};
+ return {message:data?.message||data?.response||""};
+}
+function localInterpret(raw){
+ const s=raw.trim(), low=s.toLowerCase(), now=new Date();
+ let date=null;
+ if(/\btoday\b/i.test(s)||low.includes("today"))date=todayISO();
+ else if(/\btomorrow\b/i.test(s)||low.includes("tomorrow")){const d=new Date();d.setDate(d.getDate()+1);date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+ const time=(s.match(/\b([01]?\d|2[0-3])(?::([0-5]\d))?\s*(am|pm)?\b/i)||[])[0]||null;
+ const cleaned=s.replace(/\b(today|tomorrow)\b/ig,"").replace(/\b(at|on)\s*([01]?\d|2[0-3])(?::[0-5]\d)?\s*(am|pm)?\b/ig,"").replace(/\s+/g," ").trim();
+ if(!date&&!time&&!/(add|remember|task|todo|appointment|remind|need to|buy|get|call|go to)/i.test(s))return null;
+ return {id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:cleanTitle(cleaned),desc:"Added from your request.",date,time:time?time.replace(/\s+/g," "):null,type:/appointment|dentist|doctor/i.test(s)?"appointment":"task",priority:"normal",done:false};
+}
+function cleanTitle(s){let x=s.replace(/^(please|can you|could you|i need to|i have to|remind me to|remember to)\s+/i,"").trim();return x?x.charAt(0).toUpperCase()+x.slice(1):"New task"}
+async function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast("Voice input isn't supported here.");return}
+ const r=new SR();r.lang=settings.language==="ja"?"ja-JP":settings.language==="id"?"id-ID":settings.language==="fil"?"fil-PH":"en-US";r.interimResults=false;r.continuous=false;
+ toast("Listening…");
+ r.onresult=e=>processInput(e.results[0][0].transcript);
+ r.onerror=()=>toast("Voice input failed. Try again.");
+ r.start();
+}
+function speak(text){
+ if(!("speechSynthesis"in window)||!text)return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=settings.language==="ja"?"ja-JP":settings.language==="id"?"id-ID":settings.language==="fil"?"fil-PH":"en-US";u.rate=.98;speechSynthesis.speak(u);
+}
+function morningBriefing(){
+ if(settings.morning!=="on")return;
+ const key="nexusMorning-"+todayISO();if(localStorage.getItem(key))return;
+ localStorage.setItem(key,"1");
+ const today=items.filter(x=>!x.done&&x.date===todayISO());
+ const text=settings.language==="ja"?`おはようございます、Samさん。今日は${today.length}件の予定があります。`:
+ settings.language==="id"?`Selamat pagi, Sam. Hari ini ada ${today.length} hal yang perlu kamu lakukan.`:
+ settings.language==="fil"?`Magandang umaga, Sam. May ${today.length} kang bagay na naka-planong gawin ngayon.`:
+ `Good morning, Sam. You have ${today.length} thing${today.length===1?"":"s"} planned today.`;
+ setTimeout(()=>speak(text),700);
+}
+function middayCheck(){
+ if(settings.midday!=="on")return;
+ const key="nexusMidday-"+todayISO();if(localStorage.getItem(key))return;
+ const h=new Date().getHours();if(h<12||h>13)return;
+ localStorage.setItem(key,"1");
+ const left=items.filter(x=>!x.done&&x.date===todayISO()).length;
+ const text=settings.language==="ja"?`Samさん、お昼です。今日の未完了の予定は${left}件です。次に進みましょうか？`:
+ settings.language==="id"?`Sam, sekarang tengah hari. Masih ada ${left} hal yang belum selesai. Mau kita lanjutkan?`:
+ settings.language==="fil"?`Sam, tanghali na. May ${left} pang gawain na hindi tapos. Itutuloy ba natin?`:
+ `Sam, it's noon. You still have ${left} task${left===1?"":"s"} today. Shall we move forward?`;
+ speak(text);
+ if("Notification"in window&&Notification.permission==="granted")new Notification("NEXUS",{body:text});
+}
+async function requestNotifications(){if(!("Notification"in window)){toast("Notifications aren't supported here.");return}const p=await Notification.requestPermission();toast(p==="granted"?"Notifications enabled ✓":"Notifications were not enabled")}
+render();morningBriefing();middayCheck();setInterval(()=>{morningBriefing();middayCheck()},60000);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

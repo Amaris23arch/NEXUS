@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const sdp = typeof req.body === 'string' ? req.body : req.body?.sdp;
+    const sdp = typeof req.body === 'string' ? req.body : (req.body?.sdp || '');
 
     if (!sdp) {
       return res.status(400).json({ error: "Missing SDP offer" });

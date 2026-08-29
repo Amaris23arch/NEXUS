@@ -3,1245 +3,1392 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#11111a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-<title>NEXUS — Private Life OS</title>
+<meta name="theme-color" content="#14142a">
+<title>NEXUS — Life OS</title>
 
 <style>
 :root{
-  --bg:#f5f4fa;
-  --surface:rgba(255,255,255,.88);
-  --text:#171725;
-  --muted:#777687;
-  --line:#e5e3ed;
-
-  --purple:#7657ff;
-  --blue:#3e9cff;
-  --mint:#35c99a;
-  --orange:#f39a42;
-
-  --shadow:0 18px 50px rgba(41,32,82,.10);
-  --radius:24px;
+--bg:#f6f5fb;
+--text:#171729;
+--muted:#777689;
+--line:#e6e4ee;
+--card:#fff;
+--p:#7657ff;
+--b:#4a8dff;
+--m:#31c99a;
+--o:#f39a42;
+--shadow:0 18px 50px rgba(33,28,69,.1)
 }
 
-*{
-  box-sizing:border-box;
+*{box-sizing:border-box}
+
+html,body{
+margin:0;
+min-height:100%;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+color:var(--text);
+background:
+radial-gradient(circle at 85% 6%,rgba(118,87,255,.16),transparent 27%),
+radial-gradient(circle at 0 35%,rgba(74,141,255,.11),transparent 30%),
+var(--bg)
 }
 
-html,
-body{
-  margin:0;
-  min-height:100%;
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "SF Pro Display",
-    "Segoe UI",
-    sans-serif;
-
-  background:
-    radial-gradient(
-      circle at 85% 8%,
-      rgba(118,87,255,.18),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at 5% 40%,
-      rgba(62,156,255,.12),
-      transparent 30%
-    ),
-    var(--bg);
-
-  color:var(--text);
-}
-
-body{
-  padding-bottom:110px;
-}
-
-button,
-input{
-  font:inherit;
+button,input{
+font:inherit
 }
 
 button{
-  border:0;
-  cursor:pointer;
+cursor:pointer
 }
 
 .app{
-  width:min(980px,100%);
-  margin:auto;
-  padding:24px 18px;
+max-width:960px;
+margin:auto;
+padding:20px 16px 120px
 }
 
-/* HEADER */
-
 .top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:28px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:28px
 }
 
 .brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-
-  font-weight:800;
-  letter-spacing:.04em;
+display:flex;
+align-items:center;
+gap:11px;
+font-weight:850;
+letter-spacing:.05em
 }
 
 .logo{
-  width:42px;
-  height:42px;
-
-  border-radius:14px;
-
-  display:grid;
-  place-items:center;
-
-  color:white;
-  font-weight:900;
-
-  background:
-    linear-gradient(
-      135deg,
-      #7657ff,
-      #4d8cff
-    );
-
-  box-shadow:
-    0 10px 25px
-    rgba(118,87,255,.28);
+width:42px;
+height:42px;
+border-radius:14px;
+display:grid;
+place-items:center;
+background:linear-gradient(135deg,var(--p),var(--b));
+color:#fff;
+font-weight:900;
+box-shadow:0 12px 28px rgba(118,87,255,.28)
 }
 
-.privacy{
-  font-size:12px;
-  font-weight:700;
-  color:#858494;
-  letter-spacing:.08em;
+.private{
+font-size:11px;
+color:#818092;
+letter-spacing:.12em;
+font-weight:800
 }
-
-/* HERO */
 
 .date{
-  font-size:13px;
-  font-weight:800;
-  letter-spacing:.12em;
-  color:#7657ff;
-  text-transform:uppercase;
-  margin-bottom:8px;
+color:var(--p);
+font-size:12px;
+font-weight:900;
+letter-spacing:.13em;
+text-transform:uppercase
 }
 
-h1{
-  font-size:
-    clamp(
-      38px,
-      7vw,
-      66px
-    );
-
-  line-height:.98;
-  letter-spacing:-.055em;
-
-  margin:0 0 12px;
+.greeting{
+font-size:clamp(42px,8vw,70px);
+line-height:.96;
+letter-spacing:-.055em;
+margin:8px 0
 }
 
 .subtitle{
-  color:var(--muted);
-  font-size:18px;
-  margin-bottom:24px;
+color:var(--muted);
+font-size:17px;
+margin-bottom:22px
 }
 
-/* DAILY BRIEF */
-
-.brief{
-  color:white;
-
-  border-radius:26px;
-
-  padding:22px 24px;
-
-  background:
-    linear-gradient(
-      120deg,
-      #302a69,
-      #7358ff 62%,
-      #6d72ff
-    );
-
-  box-shadow:
-    0 20px 45px
-    rgba(67,54,150,.24);
-
-  margin-bottom:30px;
+.hero{
+background:linear-gradient(130deg,#2e2966,#7657ff 68%,#5f7cff);
+color:#fff;
+padding:22px;
+border-radius:26px;
+box-shadow:var(--shadow);
+margin-bottom:28px
 }
 
-.brief .eyebrow{
-  font-weight:800;
-  font-size:14px;
-  opacity:.78;
-  text-transform:uppercase;
-  letter-spacing:.1em;
+.hero small{
+opacity:.75;
+font-weight:800;
+letter-spacing:.11em;
+text-transform:uppercase
 }
 
-.brief h2{
-  margin:6px 0 5px;
-  font-size:22px;
+.hero h2{
+margin:7px 0 4px;
+font-size:23px
 }
 
-.brief p{
-  margin:0;
-  opacity:.9;
-  line-height:1.5;
+.hero p{
+margin:0;
+opacity:.9;
+line-height:1.5
 }
-
-/* SECTIONS */
 
 .section{
-  margin-top:28px;
+margin-top:24px
 }
 
 .section-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:12px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:10px
 }
 
 .section-title{
-  font-size:13px;
-  font-weight:900;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  color:#686778;
+font-size:12px;
+font-weight:900;
+letter-spacing:.14em;
+color:#6b6979;
+text-transform:uppercase
 }
 
 .count{
-  font-size:12px;
-  color:var(--muted);
+font-size:12px;
+color:var(--muted)
 }
 
 .card{
-  background:var(--surface);
-
-  backdrop-filter:blur(16px);
-
-  border:
-    1px solid
-    rgba(255,255,255,.8);
-
-  border-radius:var(--radius);
-
-  box-shadow:var(--shadow);
-
-  padding:18px;
+background:rgba(255,255,255,.87);
+backdrop-filter:blur(14px);
+border:1px solid rgba(255,255,255,.9);
+border-radius:23px;
+box-shadow:var(--shadow);
+padding:16px
 }
-
-.empty{
-  text-align:center;
-  color:#90909b;
-
-  padding:28px 18px;
-
-  border:
-    1px dashed
-    #d9d7e3;
-
-  background:
-    rgba(255,255,255,.5);
-
-  border-radius:22px;
-}
-
-/* TASKS */
 
 .task{
-  display:flex;
-  align-items:center;
-  gap:14px;
-
-  padding:15px 0;
-
-  border-bottom:
-    1px solid
-    var(--line);
+display:flex;
+gap:13px;
+align-items:center;
+padding:15px 2px;
+border-bottom:1px solid var(--line)
 }
 
 .task:last-child{
-  border-bottom:0;
+border-bottom:0
 }
 
 .check{
-  width:25px;
-  height:25px;
-
-  border:
-    2px solid
-    #c9c6d7;
-
-  border-radius:50%;
-
-  background:white;
-
-  flex:0 0 auto;
+width:26px;
+height:26px;
+border:2px solid #cbc8d9;
+border-radius:50%;
+background:#fff;
+flex:0 0 auto
 }
 
-.task.done .check{
-  background:var(--mint);
-  border-color:var(--mint);
-  position:relative;
+.main{
+min-width:0;
+flex:1
 }
 
-.task.done .check:after{
-  content:"✓";
-
-  color:white;
-  font-weight:900;
-
-  position:absolute;
-
-  left:4px;
-  top:0;
+.title{
+font-weight:800;
+line-height:1.3
 }
 
-.task.done .task-title{
-  text-decoration:line-through;
-  color:#999;
+.meta{
+color:var(--muted);
+font-size:13px;
+margin-top:4px
 }
 
-.task-main{
-  min-width:0;
-  flex:1;
+.empty{
+text-align:center;
+color:#92909f;
+padding:26px 12px
 }
-
-.task-title{
-  font-weight:800;
-}
-
-.task-meta{
-  font-size:13px;
-  color:var(--muted);
-  margin-top:4px;
-}
-
-/* QUICK ACTIONS */
 
 .actions{
-  display:grid;
-
-  grid-template-columns:
-    repeat(4,1fr);
-
-  gap:12px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px
 }
 
 .action{
-  padding:16px 12px;
-
-  border-radius:18px;
-
-  color:white;
-
-  font-weight:800;
-
-  box-shadow:
-    0 10px 24px
-    rgba(30,30,50,.12);
+border:0;
+border-radius:18px;
+color:#fff;
+padding:16px 12px;
+font-weight:850;
+box-shadow:0 10px 25px rgba(30,30,50,.1)
 }
 
 .purple{
-  background:
-    linear-gradient(
-      135deg,
-      #7657ff,
-      #5d73ff
-    );
+background:linear-gradient(135deg,#7657ff,#6171ff)
 }
 
 .blue{
-  background:
-    linear-gradient(
-      135deg,
-      #38a5ff,
-      #3f78ff
-    );
+background:linear-gradient(135deg,#42a9ff,#3d78ff)
 }
 
 .green{
-  background:
-    linear-gradient(
-      135deg,
-      #2fc99a,
-      #29ae85
-    );
+background:linear-gradient(135deg,#32c99a,#23a77d)
 }
 
 .orange{
-  background:
-    linear-gradient(
-      135deg,
-      #f5a13e,
-      #e9793b
-    );
+background:linear-gradient(135deg,#f6a643,#e87936)
 }
 
-/* INPUT */
-
 .composer{
-  position:fixed;
-
-  z-index:10;
-
-  left:50%;
-  bottom:16px;
-
-  transform:
-    translateX(-50%);
-
-  width:
-    min(
-      900px,
-      calc(100% - 28px)
-    );
-
-  display:flex;
-  gap:10px;
-
-  padding:9px;
-
-  background:
-    rgba(22,22,30,.94);
-
-  border-radius:25px;
-
-  box-shadow:
-    0 20px 60px
-    rgba(0,0,0,.25);
-
-  backdrop-filter:blur(20px);
+position:fixed;
+left:50%;
+bottom:14px;
+transform:translateX(-50%);
+width:min(920px,calc(100% - 24px));
+z-index:30;
+display:flex;
+gap:8px;
+padding:8px;
+background:rgba(20,20,30,.95);
+border-radius:24px;
+box-shadow:0 20px 60px rgba(0,0,0,.28);
+backdrop-filter:blur(18px)
 }
 
 .composer input{
-  min-width:0;
-  flex:1;
-
-  background:transparent;
-
-  border:0;
-  outline:0;
-
-  color:white;
-
-  padding:13px 12px;
-
-  font-size:16px;
+flex:1;
+min-width:0;
+border:0;
+outline:0;
+background:transparent;
+color:#fff;
+padding:13px 10px
 }
 
 .composer input::placeholder{
-  color:#a7a6b1;
+color:#aaa8b6
 }
 
-.iconbtn{
-  width:46px;
-  height:46px;
-
-  border-radius:16px;
-
-  background:#292932;
-
-  color:white;
-
-  font-size:20px;
+.icon{
+width:46px;
+height:46px;
+border:0;
+border-radius:15px;
+background:#2b2b35;
+color:#fff;
+font-size:19px
 }
 
 .send{
-  background:
-    linear-gradient(
-      135deg,
-      #7657ff,
-      #3e9cff
-    );
+background:linear-gradient(135deg,var(--p),var(--b))
 }
 
-/* MOBILE */
+.modal{
+display:none;
+position:fixed;
+inset:0;
+z-index:50;
+background:rgba(13,13,22,.5);
+backdrop-filter:blur(7px);
+align-items:flex-end
+}
+
+.modal.show{
+display:flex
+}
+
+.sheet{
+width:min(720px,100%);
+margin:auto 0 0;
+background:#fff;
+border-radius:29px 29px 0 0;
+padding:21px 18px calc(22px + env(safe-area-inset-bottom));
+max-height:85vh;
+overflow:auto
+}
+
+.close{
+float:right;
+border:0;
+width:38px;
+height:38px;
+border-radius:50%;
+background:#efeff5;
+font-size:22px
+}
+
+.sheet h2{
+margin:0 50px 8px 0
+}
+
+.sheet p{
+color:var(--muted);
+line-height:1.5
+}
+
+.wide{
+width:100%;
+border:0;
+border-radius:17px;
+padding:14px;
+background:linear-gradient(135deg,var(--p),var(--b));
+color:#fff;
+font-weight:850;
+margin-top:10px
+}
+
+.row{
+display:flex;
+gap:9px;
+flex-wrap:wrap
+}
+
+.choice{
+border:1px solid var(--line);
+background:#f7f7fa;
+padding:11px 13px;
+border-radius:14px;
+font-weight:750
+}
+
+.status{
+min-height:18px;
+color:var(--muted);
+font-size:13px;
+margin-top:10px
+}
 
 @media(max-width:700px){
 
-  .actions{
-    grid-template-columns:
-      repeat(2,1fr);
-  }
+.actions{
+grid-template-columns:repeat(2,1fr)
+}
 
-  .app{
-    padding:
-      20px 14px;
-  }
+.private{
+display:none
+}
 
-  h1{
-    font-size:44px;
-  }
+.app{
+padding:17px 13px 120px
+}
 
-  .privacy{
-    display:none;
-  }
+.greeting{
+font-size:46px
+}
+
 }
 </style>
-</head><body>
+</head>
+
+<body>
 
 <div class="app">
 
-  <!-- HEADER -->
-  <header class="top">
+<header class="top">
+<div class="brand">
+<div class="logo">N</div>
+<span>NEXUS</span>
+</div>
 
-    <div class="brand">
+<div class="private">🔒 PRIVATE LIFE OS</div>
+</header>
 
-      <div class="logo">
-        N
-      </div>
+<div class="date" id="date"></div>
 
-      <span>
-        NEXUS
-      </span>
+<h1 class="greeting" id="greeting"></h1>
 
-    </div>
+<div class="subtitle" id="subtitle"></div>
 
-    <div class="privacy">
-      🔒 PRIVATE LIFE OS
-    </div>
+<section class="hero">
 
-  </header>
+<small>Your day, at a glance</small>
 
+<h2 id="heroTitle">
+I'm here with you.
+</h2>
 
-  <!-- DATE -->
-  <div
-    class="date"
-    id="dateLine">
-  </div>
+<p id="heroText">
+Tell NEXUS what you want to add, plan, remember, or understand.
+</p>
 
+</section>
 
-  <!-- GREETING -->
-  <h1
-    id="greeting">
-    Hi, Sam.
-  </h1>
+<section class="section">
 
+<div class="section-head">
 
-  <div
-    class="subtitle"
-    id="subtitle">
-    Let's make today clear, calm, and manageable.
-  </div>
+<div class="section-title">
+Needs your attention
+</div>
 
-
-  <!-- DAILY BRIEFING -->
-  <section class="brief">
-
-    <div class="eyebrow">
-      Your day, at a glance
-    </div>
-
-    <h2 id="briefTitle">
-      I'm here with you.
-    </h2>
-
-    <p id="briefText">
-      Tell NEXUS what you want to add,
-      plan, remember, or understand.
-    </p>
-
-  </section>
-
-
-  <!-- ATTENTION -->
-  <section class="section">
-
-    <div class="section-head">
-
-      <div class="section-title">
-        Needs your attention
-      </div>
-
-      <div
-        class="count"
-        id="attentionCount">
-      </div>
-
-    </div>
-
-
-    <div
-      class="card"
-      id="attention">
-    </div>
-
-  </section>
-
-
-  <!-- UPCOMING -->
-  <section class="section">
-
-    <div class="section-head">
-
-      <div class="section-title">
-        Coming up
-      </div>
-
-      <div
-        class="count"
-        id="upcomingCount">
-      </div>
-
-    </div>
-
-
-    <div
-      class="card"
-      id="upcoming">
-    </div>
-
-  </section>
-
-
-  <!-- QUICK ACTIONS -->
-  <section class="section">
-
-    <div
-      class="section-title"
-      style="margin-bottom:12px">
-      Quick actions
-    </div>
-
-
-    <div class="actions">
-
-      <button
-        class="action purple"
-        onclick="planDay()">
-
-        ✨ Plan my day
-
-      </button>
-
-
-      <button
-        class="action blue"
-        onclick="showToday()">
-
-        📅 Today's plan
-
-      </button>
-
-
-      <button
-        class="action green"
-        onclick="focusComposer()">
-
-        ✓ Add something
-
-      </button>
-
-
-      <button
-        class="action orange"
-        onclick="openSettings()">
-
-        ⚙️ NEXUS settings
-
-      </button>
-
-    </div>
-
-
-    <div
-      class="status"
-      id="status">
-    </div>
-
-  </section>
+<div class="count" id="attentionCount"></div>
 
 </div>
 
+<div class="card" id="attention"></div>
 
+</section>
 
-<!-- NEXUS INPUT -->
+<section class="section">
+
+<div class="section-head">
+
+<div class="section-title">
+Coming up
+</div>
+
+<div class="count" id="upcomingCount"></div>
+
+</div>
+
+<div class="card" id="upcoming"></div>
+
+</section>
+
+<section class="section">
+
+<div class="section-title" style="margin-bottom:10px">
+Quick actions
+</div>
+
+<div class="actions">
+
+<button class="action purple" id="planBtn">
+✨ Plan my day
+</button>
+
+<button class="action blue" id="todayBtn">
+📅 Today's plan
+</button>
+
+<button class="action green" id="addBtn">
+✓ Add something
+</button>
+
+<button class="action orange" id="settingsBtn">
+⚙️ NEXUS settings
+</button>
+
+</div>
+
+<div class="status" id="status"></div>
+
+</section>
+
+</div>
+
 <div class="composer">
 
-  <button
-    class="iconbtn"
-    onclick="startVoice()"
-    title="Speak">
+<button class="icon" id="voiceBtn">
+🎙️
+</button>
 
-    🎙️
+<input
+id="input"
+placeholder="Tell NEXUS anything…"
+autocomplete="off"
+/>
 
-  </button>
-
-
-  <input
-    id="input"
-    autocomplete="off"
-    placeholder="Tell NEXUS anything…"
-    onkeydown="if(event.key==='Enter')sendText()">
-
-
-  <button
-    class="iconbtn send"
-    onclick="sendText()">
-
-    ↑
-
-  </button>
+<button class="icon send" id="sendBtn">
+↑
+</button>
 
 </div>
 
+<div class="modal" id="modal">
 
+<div class="sheet">
 
-<!-- MODAL -->
-<div
-  class="modal"
-  id="modal"
-  onclick="if(event.target===this)closeModal()">
+<button class="close" id="closeBtn">
+×
+</button>
 
-  <div class="sheet">
+<h2 id="modalTitle"></h2>
 
-    <button
-      class="close"
-      onclick="closeModal()">
+<p id="modalText"></p>
 
-      ×
+<div id="modalBody"></div>
 
-    </button>
+</div>
 
+</div>
 
-    <h2 id="modalTitle">
-      NEXUS
-    </h2>
+<script>
 
+const I18N = {
 
-    <p id="modalText">
-    </p>
+en:[
+"Good morning",
+"Good afternoon",
+"Good evening",
+"Let's make today clear, calm, and manageable."
+],
 
+ja:[
+"おはようございます",
+"こんにちは",
+"こんばんは",
+"今日を、落ち着いて、わかりやすく進めましょう。"
+],
 
-    <div
-      id="modalBody">
-    </div>
+id:[
+"Selamat pagi",
+"Selamat siang",
+"Selamat malam",
+"Mari kita buat hari ini lebih jelas dan tenang."
+],
 
-  </div>
+fil:[
+"Magandang umaga",
+"Magandang hapon",
+"Magandang gabi",
+"Gawin nating malinaw at maayos ang araw mo."
+]
 
-</div>   <script>
-/* ================================
-   NEXUS — CORE BRAIN
-   Language + Time + Input + UI
-================================ */
-
-const NEXUS_LANGUAGES = {
-  en: {
-    name: "English",
-    flag: "🇺🇸",
-    locale: "en-US"
-  },
-  ja: {
-    name: "日本語",
-    flag: "🇯🇵",
-    locale: "ja-JP"
-  },
-  id: {
-    name: "Bahasa Indonesia",
-    flag: "🇮🇩",
-    locale: "id-ID"
-  },
-  fil: {
-    name: "Filipino",
-    flag: "🇵🇭",
-    locale: "fil-PH"
-  }
 };
 
-let nexusLanguage =
-  localStorage.getItem("nexusLanguage") || "en";
-
-let nexusInputMode = "text";
-let nexusReplyMode = "voice";
-
-const $ = (id) => document.getElementById(id);
-
-function getLanguage() {
-  return NEXUS_LANGUAGES[nexusLanguage] || NEXUS_LANGUAGES.en;
-}
-
-/* ================================
-   TIME
-================================ */
-
-function getHour() {
-  return new Date().getHours();
-}
-
-function getGreeting() {
-  const hour = getHour();
-
-  if (hour >= 5 && hour < 12) {
-    return {
-      en: "Good morning",
-      ja: "おはようございます",
-      id: "Selamat pagi",
-      fil: "Magandang umaga"
-    }[nexusLanguage];
-  }
-
-  if (hour >= 12 && hour < 18) {
-    return {
-      en: "Good afternoon",
-      ja: "こんにちは",
-      id: "Selamat siang",
-      fil: "Magandang hapon"
-    }[nexusLanguage];
-  }
-
-  return {
-    en: "Good evening",
-    ja: "こんばんは",
-    id: "Selamat malam",
-    fil: "Magandang gabi"
-  }[nexusLanguage];
-}
-
-/* ================================
-   DATE
-================================ */
-
-function updateDate() {
-  const dateElement =
-    $("dateLine") ||
-    $("dateLineTop") ||
-    $("todayDate");
-
-  if (!dateElement) return;
-
-  const lang = getLanguage();
-
-  dateElement.textContent =
-    new Intl.DateTimeFormat(lang.locale, {
-      weekday: "long",
-      month: "long",
-      day: "numeric"
-    }).format(new Date());
-}
-
-/* ================================
-   GREETING
-================================ */
-
-function updateGreeting() {
-  const greeting = getGreeting();
-
-  const hello =
-    $("hello") ||
-    $("greeting") ||
-    $("heroGreeting");
-
-  if (hello) {
-    hello.textContent = ${greeting}, Sam.;
-  }
-
-  updateDate();
-}
-
-/* ================================
-   LANGUAGE
-================================ */
-
-function setLanguage(language) {
-  if (!NEXUS_LANGUAGES[language]) {
-    language = "en";
-  }
-
-  nexusLanguage = language;
-
-  localStorage.setItem(
-    "nexusLanguage",
-    nexusLanguage
-  );
-
-  updateGreeting();
-
-  if (typeof renderSettings === "function") {
-    renderSettings();
-  }
-
-  if (typeof render === "function") {
-    render();
-  }
-}
-
-function renderLanguageButtons() {
-  const container =
-    $("languageOptions") ||
-    $("languageList") ||
-    $("langOptions");
-
-  if (!container) return;
-
-  container.innerHTML = Object.entries(
-    NEXUS_LANGUAGES
-  )
-    .map(([key, lang]) => `
-      <button
-        type="button"
-        class="language-option ${key === nexusLanguage ? "active" : ""}"
-        onclick="setLanguage('${key}')"
-      >
-        <span>${lang.flag}</span>
-        <span>${lang.name}</span>
-      </button>
-    `)
-    .join("");
-}
-
-/* ================================
-   TEXT CLEANING
-================================ */
-
-function cleanText(text) {
-  return String(text || "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/* ================================
-   PROFESSIONAL MODE
-================================ */
-
-function professionalizeText(raw) {
-  const text = cleanText(raw);
-
-  if (!text) return "";
-
-  /*
-    NEXUS does NOT blindly rewrite everything.
-    It preserves the user's meaning and improves
-    obvious typing, spelling and structure.
-  */
-
-  return text
-    .replace(/\bi\b/g, "I")
-    .replace(/\bim\b/gi, "I'm")
-    .replace(/\bive\b/gi, "I've")
-    .replace(/\bcant\b/gi, "can't")
-    .replace(/\bdont\b/gi, "don't")
-    .replace(/\bwont\b/gi, "won't")
-    .replace(/\bdoesnt\b/gi, "doesn't")
-    .replace(/\bdidnt\b/gi, "didn't")
-    .replace(/\bpls\b/gi, "please")
-    .replace(/\bplz\b/gi, "please")
-    .replace(/\bthx\b/gi, "thanks")
-    .replace(/\bu\b/gi, "you")
-    .replace(/\bur\b/gi, "your");
-}
-
-/* ================================
-   INPUT
-================================ */
-
-function getMainInput() {
-  return (
-    $("askInput") ||
-    $("tellInput") ||
-    $("mainInput") ||
-    $("userInput") ||
-    $("input")
-  );
-}
-
-function prepareInput() {
-  const input = getMainInput();
-
-  if (!input) return "";
-
-  const original = input.value;
-
-  const improved = professionalizeText(original);
-
-  if (improved && improved !== original) {
-    input.value = improved;
-  }
-
-  return improved;
-}
-
-/* ================================
-   KEYBOARD
-================================ */
-
-function setupKeyboard() {
-  const input = getMainInput();
-
-  if (!input) return;
-
-  input.addEventListener("input", () => {
-    /*
-      We intentionally don't rewrite every keystroke.
-      NEXUS improves the text when the user submits it.
-    */
-  });
-
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-
-      if (typeof askNexus === "function") {
-        askNexus();
-      } else if (typeof tellNexus === "function") {
-        tellNexus();
-      }
-    }
-  });
-}
-
-/* ================================
-   LOCAL MEMORY
-================================ */
-
-function loadNexusMemory() {
-  try {
-    return JSON.parse(
-      localStorage.getItem("nexusMemory") || "[]"
-    );
-  } catch {
-    return [];
-  }
-}
-
-function saveNexusMemory(memory) {
-  localStorage.setItem(
-    "nexusMemory",
-    JSON.stringify(memory)
-  );
-}
-
-function rememberNexus(role, content) {
-  const memory = loadNexusMemory();
-
-  memory.push({
-    role,
-    content,
-    language: nexusLanguage,
-    time: new Date().toISOString()
-  });
-
-  /*
-    Keep the local memory lightweight.
-  */
-  if (memory.length > 50) {
-    memory.splice(0, memory.length - 50);
-  }
-
-  saveNexusMemory(memory);
-}
-
-/* ================================
-   LANGUAGE-AWARE SYSTEM PROMPT
-================================ */
-
-function nexusSystemPrompt() {
-  const language = getLanguage();
-
-  return `
-You are NEXUS, a private personal life assistant for Sam.
-
-The user's selected language is:
-${language.name}
-
-Rules:
-
-1. Understand natural human language.
-2. Preserve Sam's original meaning.
-3. Fix obvious spelling and grammar mistakes when helpful.
-4. Make unclear typing more natural without changing the meaning.
-5. If Sam mixes languages, preserve the natural mixed-language meaning.
-6. Support English, Japanese, Indonesian and Filipino.
-7. Reply naturally in the language Sam is using unless Sam asks for another language.
-8. Be calm, practical and helpful.
-9. Do not pretend to know information that was not provided.
-10. Do not create tasks unless Sam asks for one.
-11. Keep answers clear and easy to understand.
-12. If Sam writes casually, you may keep a natural conversational tone.
-13. If Sam asks for professional wording, produce polished professional wording.
-`;
-}
-
-/* ================================
-   API REQUEST
-================================ */
-
-async function nexusUnderstand(text) {
-  const response = await fetch("/api/understand", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      text,
-      language: nexusLanguage,
-      now: new Date().toISOString(),
-      timezone:
-        Intl.DateTimeFormat().resolvedOptions().timeZone
-    })
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data?.error || "NEXUS could not understand that."
-    );
-  }
-
-  return data;
-}
-
-/* ================================
-   RESPONSE DISPLAY
-================================ */
-
-function showNexusResponse(text) {
-  const output =
-    $("askStatus") ||
-    $("tellStatus") ||
-    $("response") ||
-    $("nexusResponse");
-
-  if (!output) return;
-
-  output.innerHTML = "";
-
-  const box = document.createElement("div");
-  box.className = "nexus-response";
-
-  box.textContent = text;
-
-  output.appendChild(box);
-}
-
-/* ================================
-   SPEECH
-================================ */
-
-function speakNexus(text) {
-  if (!text) return;
-
-  if (!("speechSynthesis" in window)) {
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const utterance =
-    new SpeechSynthesisUtterance(text);
-
-  utterance.lang = getLanguage().locale;
-  utterance.rate = 0.96;
-  utterance.pitch = 1;
-
-  window.speechSynthesis.speak(utterance);
-}
-
-/* ================================
-   MAIN NEXUS REQUEST
-================================ */
-
-async function runNexus() {
-  const input = getMainInput();
-
-  if (!input) {
-    return;
-  }
-
-  const raw = cleanText(input.value);
-
-  if (!raw) {
-    return;
-  }
-
-  const improved = professionalizeText(raw);
-
-  /*
-    Show the improved wording in the input.
-  */
-  if (improved !== raw) {
-    input.value = improved;
-  }
-
-  rememberNexus("user", improved);
-
-  try {
-    showNexusResponse(
-      nexusLanguage === "ja"
-        ? "考えています…"
-        : nexusLanguage === "id"
-        ? "Sedang berpikir…"
-        : nexusLanguage === "fil"
-        ? "Iniisip ko…"
-        : "Thinking…"
-    );
-
-    const result =
-      await nexusUnderstand(improved);
-
-    const answer =
-      result.answer ||
-      result.response ||
-      result.text ||
-      "";
-
-    if (answer) {
-      rememberNexus("assistant", answer);
-      showNexusResponse(answer);
-
-      if (nexusReplyMode === "voice") {
-        speakNexus(answer);
-      }
-    }
-  } catch (error) {
-    console.error("NEXUS error:", error);
-
-    showNexusResponse(
-      nexusLanguage === "ja"
-        ? "すみません。もう一度試してください。"
-        : nexusLanguage === "id"
-        ? "Maaf, silakan coba lagi."
-        : nexusLanguage === "fil"
-        ? "Paumanhin, pakisubukan muli."
-        : "Sorry, something went wrong. Please try again."
-    );
-  }
-}
-
-/* ================================
-   INITIALIZE
-================================ */
-
-function initializeNexus() {
-  updateGreeting();
-  renderLanguageButtons();
-  setupKeyboard();
-
-  /*
-    Re-check the time when the app stays open.
-  */
-  setInterval(() => {
-    updateGreeting();
-  }, 60000);
-}
-
-document.addEventListener(
-  "DOMContentLoaded",
-  initializeNexus
+let langKey =
+localStorage.getItem("nexusLanguage") || "en";
+
+let items = [];
+
+try{
+items =
+JSON.parse(
+localStorage.getItem("nexusItems") || "[]"
 );
+}catch{
+items = [];
+}
+
+const $ = id =>
+document.getElementById(id);
+
+function pad(n){
+return String(n).padStart(2,"0");
+}
+
+function dateKey(d = new Date()){
+
+return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+}
+
+function save(){
+
+localStorage.setItem(
+"nexusItems",
+JSON.stringify(items)
+);
+
+}
+
+function getHour(){
+
+return new Date().getHours();
+
+}
+
+function getPeriod(){
+
+const h = getHour();
+
+if(h >= 5 && h < 12) return 0;
+
+if(h >= 12 && h < 18) return 1;
+
+return 2;
+
+}
+
+function getLanguage(){
+
+return I18N[langKey] || I18N.en;
+
+}
+
+function updateGreeting(){
+
+const d = new Date();
+
+const L = getLanguage();
+
+const p = getPeriod();
+
+let locale = "en-US";
+
+if(langKey === "ja"){
+locale = "ja-JP";
+}
+
+if(langKey === "id"){
+locale = "id-ID";
+}
+
+if(langKey === "fil"){
+locale = "en-PH";
+}
+
+$("date").textContent =
+d.toLocaleDateString(
+locale,
+{
+weekday:"long",
+month:"long",
+day:"numeric"
+}
+).toUpperCase();
+
+$("greeting").textContent =
+`${L[p]}, Sam.`;
+
+$("subtitle").textContent =
+L[3];
+
+}
+
+function escapeHTML(value){
+
+return String(value ?? "")
+.replace(/[&<>"']/g,function(c){
+
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c];
+
+});
+
+}
+
+function render(){
+
+const todayKey = dateKey();
+
+const today =
+items.filter(
+x => x.date === todayKey && !x.done
+);
+
+const upcoming =
+items
+.filter(
+x => x.date !== todayKey && !x.done
+)
+.sort(
+(a,b) =>
+(a.date || "").localeCompare(
+b.date || ""
+)
+);
+
+$("attentionCount").textContent =
+today.length
+? `${today.length} open`
+: "";
+
+$("upcomingCount").textContent =
+upcoming.length
+? `${upcoming.length} planned`
+: "";
+
+$("attention").innerHTML =
+today.length
+? today.map(renderTask).join("")
+: `<div class="empty">
+Nothing needs your attention right now.
+</div>`;
+
+$("upcoming").innerHTML =
+upcoming.length
+? upcoming.slice(0,8).map(renderTask).join("")
+: `<div class="empty">
+Nothing planned yet. Tell NEXUS what matters.
+</div>`;
+
+$("heroTitle").textContent =
+today.length
+? `${today.length} thing${today.length === 1 ? "" : "s"} on your plate.`
+: "You're clear for now.";
+
+$("heroText").textContent =
+today.length
+? "I'll help you work through them one at a time."
+: "Tell NEXUS what you want to add, plan, remember, or understand.";
+
+}
+
+function renderTask(x){
+
+return `
+<div class="task">
+
+<button
+class="check"
+onclick="completeTask('${x.id}')">
+</button>
+
+<div class="main">
+
+<div class="title">
+${escapeHTML(x.title || "Untitled")}
+</div>
+
+<div class="meta">
+${escapeHTML(x.date || "No date")}
+${x.time ? " · " + escapeHTML(x.time) : ""}
+</div>
+
+</div>
+
+</div>
+`;
+
+}
+
+function completeTask(id){
+
+const item =
+items.find(x => x.id === id);
+
+if(item){
+item.done = true;
+}
+
+save();
+render();
+
+}
+
+function setStatus(text){
+
+$("status").textContent = text;
+
+}
+
+function openModal(title,text,body=""){
+
+$("modalTitle").textContent = title;
+
+$("modalText").textContent = text;
+
+$("modalBody").innerHTML = body;
+
+$("modal").classList.add("show");
+
+}
+
+function closeModal(){
+
+$("modal").classList.remove("show");
+
+}
+
+function focusInput(){
+
+closeModal();
+
+$("input").focus();
+
+$("input").scrollIntoView({
+behavior:"smooth",
+block:"center"
+});
+
+}
+
+function addLocal(raw){
+
+const s = raw.trim();
+
+const lower = s.toLowerCase();
+
+let date = null;
+
+if(lower.includes("today")){
+
+date = dateKey();
+
+}
+
+else if(lower.includes("tomorrow")){
+
+const d = new Date();
+
+d.setDate(d.getDate() + 1);
+
+date = dateKey(d);
+
+}
+
+else{
+
+const match = s.match(
+/\b(?:september|sep|october|oct|november|nov|december|dec|january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug)\s+(\d{1,2})\b/i
+);
+
+if(match){
+
+const months = {
+
+january:0,
+jan:0,
+
+february:1,
+feb:1,
+
+march:2,
+mar:2,
+
+april:3,
+apr:3,
+
+may:4,
+
+june:5,
+jun:5,
+
+july:6,
+jul:6,
+
+august:7,
+aug:7,
+
+september:8,
+sep:8,
+
+october:9,
+oct:9,
+
+november:10,
+nov:10,
+
+december:11,
+dec:11
+
+};
+
+const monthName =
+s.match(/\b([a-z]+)\b/i);
+
+const month =
+months[
+monthName[1].toLowerCase()
+];
+
+const year =
+new Date().getFullYear();
+
+const d =
+new Date(
+year,
+month,
+Number(match[1])
+);
+
+if(
+d <
+new Date(
+new Date().getFullYear(),
+new Date().getMonth(),
+new Date().getDate()
+)
+){
+
+d.setFullYear(year + 1);
+
+}
+
+date = dateKey(d);
+
+}
+
+}
+
+if(!date){
+
+date = dateKey();
+
+}
+
+const dental =
+/dent|teeth|tooth|dental/i.test(s);
+
+let title;
+
+if(dental){
+
+title = "Dental Appointment";
+
+}else{
+
+title =
+s
+.replace(
+/\b(nexus|please|can you|could you|put me|add|an appointment|a reminder|remind me to|for me)\b/gi,
+" "
+)
+.replace(/\s+/g," ")
+.trim();
+
+}
+
+if(title){
+
+title =
+title.charAt(0).toUpperCase()
++
+title.slice(1);
+
+}else{
+
+title = "New task";
+
+}
+
+items.push({
+
+id:
+crypto.randomUUID
+? crypto.randomUUID()
+: String(Date.now()),
+
+title:title,
+
+date:date,
+
+time:"",
+
+done:false
+
+});
+
+save();
+
+render();
+
+setStatus(
+"NEXUS organized that for you."
+);
+
+}
+
+async function submit(){
+
+const input =
+$("input");
+
+const raw =
+input.value.trim();
+
+if(!raw) return;
+
+input.value = "";
+
+setStatus("NEXUS is understanding that…");
+
+try{
+
+const response =
+await fetch(
+"/api/understand",
+{
+method:"POST",
+
+headers:{
+"Content-Type":
+"application/json"
+},
+
+body:JSON.stringify({
+
+text:raw,
+
+language:langKey,
+
+now:new Date().toISOString(),
+
+timezone:
+Intl.DateTimeFormat()
+.resolvedOptions()
+.timeZone
+
+})
+}
+);
+
+const data =
+await response.json();
+
+if(!response.ok){
+
+throw new Error(
+data?.error || "Request failed"
+);
+
+}
+
+if(
+data.items &&
+data.items.length
+){
+
+data.items.forEach(x => {
+
+items.push({
+
+id:
+x.id ||
+(
+crypto.randomUUID
+? crypto.randomUUID()
+: String(Date.now())
+),
+
+title:
+x.title ||
+x.name ||
+"New item",
+
+date:
+x.date ||
+dateKey(),
+
+time:
+x.time || "",
+
+done:false
+
+});
+
+});
+
+save();
+
+render();
+
+setStatus(
+"NEXUS understood and organized it."
+);
+
+}
+
+else if(data.title){
+
+addLocal(data.title);
+
+}
+
+else if(data.answer){
+
+openModal(
+"NEXUS",
+data.answer,
+`
+<div class="row">
+
+<button
+class="choice"
+id="speakAnswer">
+🔊 Speak
+</button>
+
+</div>
+`
+);
+
+$("speakAnswer").onclick =
+() => speak(data.answer);
+
+}
+
+else{
+
+addLocal(raw);
+
+}
+
+}
+
+catch(error){
+
+console.log(error);
+
+addLocal(raw);
+
+}
+
+}
+
+function speak(text){
+
+if(!("speechSynthesis" in window)){
+
+setStatus(
+"Voice playback is not available in this browser."
+);
+
+return;
+
+}
+
+speechSynthesis.cancel();
+
+const utterance =
+new SpeechSynthesisUtterance(text);
+
+if(langKey === "ja"){
+
+utterance.lang = "ja-JP";
+
+}else if(langKey === "id"){
+
+utterance.lang = "id-ID";
+
+}else{
+
+utterance.lang = "en-US";
+
+}
+
+utterance.rate = .97;
+
+speechSynthesis.speak(
+utterance
+);
+
+}
+
+function startVoice(){
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+
+setStatus(
+"Voice input is unavailable in this browser."
+);
+
+return;
+
+}
+
+const recognition =
+new SpeechRecognition();
+
+if(langKey === "ja"){
+
+recognition.lang = "ja-JP";
+
+}else if(langKey === "id"){
+
+recognition.lang = "id-ID";
+
+}else{
+
+recognition.lang = "en-US";
+
+}
+
+recognition.interimResults = false;
+
+recognition.continuous = false;
+
+setStatus("Listening…");
+
+recognition.onresult =
+event => {
+
+$("input").value =
+event.results[0][0].transcript;
+
+submit();
+
+};
+
+recognition.onerror =
+() => {
+
+setStatus(
+"I couldn't hear that. Please try again."
+);
+
+};
+
+recognition.start();
+
+}
+
+function planDay(){
+
+openModal(
+"Plan my day",
+"Tell NEXUS what you have planned. I'll organize it for you.",
+`
+<button
+class="wide"
+id="planType">
+Start typing
+</button>
+`
+);
+
+$("planType").onclick =
+focusInput;
+
+}
+
+function todayPlan(){
+
+const today =
+items.filter(
+x =>
+x.date === dateKey()
+&&
+!x.done
+);
+
+const text =
+today.length
+? today
+.map(
+x =>
+`${x.title}${x.time ? " · " + x.time : ""}`
+)
+.join("\n")
+: "You're clear for now.";
+
+openModal(
+"Today's plan",
+text,
+`
+<button
+class="wide"
+id="readDay">
+🔊 Read my day
+</button>
+`
+);
+
+$("readDay").onclick =
+() => speak(
+$("modalText").textContent
+);
+
+}
+
+function settings(){
+
+const languages = {
+
+en:"🇺🇸 English",
+
+ja:"🇯🇵 日本語",
+
+id:"🇮🇩 Bahasa Indonesia",
+
+fil:"🇵🇭 Filipino"
+
+};
+
+const buttons =
+Object.entries(languages)
+.map(
+([key,name]) =>
+`
+<button
+class="choice"
+onclick="chooseLanguage('${key}')">
+
+${name}
+${langKey === key ? " ✓" : ""}
+
+</button>
+`
+)
+.join(" ");
+
+openModal(
+"NEXUS Settings",
+"Choose your preferred language.",
+buttons
+);
+
+}
+
+function chooseLanguage(key){
+
+langKey = key;
+
+localStorage.setItem(
+"nexusLanguage",
+key
+);
+
+closeModal();
+
+updateGreeting();
+
+}
+
+$("sendBtn").onclick =
+submit;
+
+$("voiceBtn").onclick =
+startVoice;
+
+$("planBtn").onclick =
+planDay;
+
+$("todayBtn").onclick =
+todayPlan;
+
+$("addBtn").onclick =
+focusInput;
+
+$("settingsBtn").onclick =
+settings;
+
+$("closeBtn").onclick =
+closeModal;
+
+$("modal").onclick =
+event => {
+
+if(
+event.target === $("modal")
+){
+
+closeModal();
+
+}
+
+};
+
+$("input").addEventListener(
+"keydown",
+event => {
+
+if(event.key === "Enter"){
+
+submit();
+
+}
+
+}
+);
+
+updateGreeting();
+
+render();
+
+setInterval(
+updateGreeting,
+60000
+);
+
 </script>
 
 </body>

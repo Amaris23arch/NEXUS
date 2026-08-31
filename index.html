@@ -208,20 +208,55 @@ function professionalSetUp(){
  if(settings.voice)speak(added?'Sure! Let me set that up for you. Is there anything else?':'I already have that saved, so I won’t create a duplicate. Is there anything else?')
 }
 function resetTell(){document.getElementById('tellText').value='';document.getElementById('typingFeedback').innerHTML='';document.getElementById('photoArea').innerHTML='';document.getElementById('camera').value='';document.getElementById('tellText').focus()}
+let speechRun=0;
+let speechQueue=[];
+let speechPlaying=false;
+function splitSpeech(text){
+ const clean=String(text||'').replace(/\s+/g,' ').trim();
+ if(!clean)return [];
+ const sentences=clean.match(/[^.!?。！？]+[.!?。！？]?/g)||[clean];
+ const out=[];
+ let buf='';
+ for(const sentence of sentences){
+   const part=sentence.trim();
+   if(!part)continue;
+   if((buf+' '+part).trim().length>150){if(buf)out.push(buf.trim());buf=part;}
+   else buf=(buf?buf+' ':'')+part;
+ }
+ if(buf)out.push(buf.trim());
+ return out;
+}
+function chooseVoice(synth,lang){
+ const voices=synth.getVoices?synth.getVoices():[];
+ return voices.find(v=>v.lang===lang)||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith((lang||'en').split('-')[0].toLowerCase()))||voices.find(v=>/^en/i.test(v.lang||''));
+}
 function speak(text){
  if(!settings.voice||!('speechSynthesis' in window))return false;
- try{
-  const synth=window.speechSynthesis;
-  synth.cancel();
-  synth.resume();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang=settings.lang||'en-US';
-  const voices=synth.getVoices?synth.getVoices():[];
-  const match=voices.find(v=>v.lang===u.lang)||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith((u.lang||'en').split('-')[0].toLowerCase()));
-  if(match)u.voice=match;
-  synth.speak(u);
-  return true;
- }catch(e){return false}
+ const synth=window.speechSynthesis;
+ const myRun=++speechRun;
+ speechQueue=splitSpeech(text);
+ if(!speechQueue.length)return false;
+ speechPlaying=false;
+ synth.cancel();
+ synth.resume();
+ const playNext=()=>{
+   if(myRun!==speechRun){speechQueue=[];return;}
+   const next=speechQueue.shift();
+   if(!next){speechPlaying=false;return;}
+   speechPlaying=true;
+   const u=new SpeechSynthesisUtterance(next);
+   u.lang=settings.lang||'en-US';
+   const v=chooseVoice(synth,u.lang);if(v)u.voice=v;
+   u.rate=0.95;u.pitch=1;u.volume=1;
+   u.onend=()=>{speechPlaying=false;setTimeout(playNext,80)};
+   u.onerror=()=>{speechPlaying=false;setTimeout(playNext,80)};
+   synth.speak(u);
+ };
+ // iOS/Safari may not have voices populated immediately.
+ const voices=synth.getVoices?synth.getVoices():[];
+ if(voices.length)playNext();
+ else {synth.onvoiceschanged=()=>{synth.onvoiceschanged=null;if(myRun===speechRun)playNext()};setTimeout(()=>{if(!speechPlaying&&myRun===speechRun)playNext()},400);}
+ return true;
 }
 function greetingText(){
  const h=new Date().getHours(), greeting=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
@@ -237,9 +272,10 @@ function greetingText(){
  msg+='I’m here with you.';return msg;
 }
 function unlockVoice(e){
- if(e)e.stopPropagation();
+ if(e){e.preventDefault();e.stopPropagation();}
+ try{localStorage.setItem('nexus_voice_unlocked','1')}catch(err){}
  const ok=speak(greetingText());
- if(ok){localStorage.setItem('nexus_voice_unlocked','1');document.getElementById('voiceUnlock').classList.remove('show');toast('Voice greeting enabled');}
+ if(ok){const el=document.getElementById('voiceUnlock');if(el)el.classList.remove('show');toast('Voice greeting enabled');}
 }
 function showVoiceUnlock(){
  if(!settings.voice)return;

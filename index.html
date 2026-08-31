@@ -68,7 +68,7 @@ button{cursor:pointer}
 .settings-label{font-weight:850}.settings-help{font-size:11px;color:var(--muted);margin-top:3px}
 .switch{appearance:none;width:48px;height:28px;background:#c9c9d3;border-radius:30px;position:relative}.switch:checked{background:#111}.switch:after{content:"";position:absolute;width:22px;height:22px;background:white;border-radius:50%;top:3px;left:3px;transition:.2s}.switch:checked:after{transform:translateX(20px)}
 .lang-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:240px;overflow:auto;margin-top:8px}.lang{border:1px solid var(--line);background:white;border-radius:13px;padding:10px;font-size:12px;font-weight:750;text-align:left}.lang.sel{background:#111;color:#fff}
-.toast{position:fixed;z-index:50;left:50%;bottom:105px;transform:translate(-50%,20px);opacity:0;background:#111;color:#fff;padding:11px 14px;border-radius:13px;font-size:12px;font-weight:850;transition:.22s;pointer-events:none}.toast.show{transform:translate(-50%,0);opacity:1}
+.voice-unlock{display:none;position:fixed;z-index:45;left:18px;right:18px;bottom:112px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow);align-items:center;gap:10px}.voice-unlock.show{display:flex}.voice-unlock .vu-text{flex:1;font-size:12px;line-height:1.35}.voice-unlock button{border:0;background:#111;color:#fff;border-radius:12px;padding:9px 11px;font-weight:850;font-size:12px}.toast{position:fixed;z-index:50;left:50%;bottom:105px;transform:translate(-50%,20px);opacity:0;background:#111;color:#fff;padding:11px 14px;border-radius:13px;font-size:12px;font-weight:850;transition:.22s;pointer-events:none}.toast.show{transform:translate(-50%,0);opacity:1}
 @media(max-width:390px){.hero h1{font-size:39px}.glow-card h2{font-size:29px}}
 </style>
 </head>
@@ -119,7 +119,7 @@ button{cursor:pointer}
 <div class="row"><button class="primary" onclick="saveSettings()">Save settings</button></div>
 </div></div>
 
-<div class="toast" id="toast"></div>
+<div class="voice-unlock" id="voiceUnlock"><div class="vu-text"><b>Nexus voice greeting</b><br>Tap once to allow voice on this browser.</div><button onclick="unlockVoice(event)">Enable</button></div><div class="toast" id="toast"></div>
 
 <script>
 const STORE='nexus_final_v2_items', SETTINGS='nexus_final_v2_settings';
@@ -208,7 +208,51 @@ function professionalSetUp(){
  if(settings.voice)speak(added?'Sure! Let me set that up for you. Is there anything else?':'I already have that saved, so I won’t create a duplicate. Is there anything else?')
 }
 function resetTell(){document.getElementById('tellText').value='';document.getElementById('typingFeedback').innerHTML='';document.getElementById('photoArea').innerHTML='';document.getElementById('camera').value='';document.getElementById('tellText').focus()}
-function speak(text){if(!settings.voice||!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(text);u.lang=settings.lang;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+function speak(text){
+ if(!settings.voice||!('speechSynthesis' in window))return false;
+ try{
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  synth.resume();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=settings.lang||'en-US';
+  const voices=synth.getVoices?synth.getVoices():[];
+  const match=voices.find(v=>v.lang===u.lang)||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith((u.lang||'en').split('-')[0].toLowerCase()));
+  if(match)u.voice=match;
+  synth.speak(u);
+  return true;
+ }catch(e){return false}
+}
+function greetingText(){
+ const h=new Date().getHours(), greeting=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+ const todayItems=active.filter(x=>!x.date||x.date===today()).slice(0,3);
+ const important=active.filter(x=>x.priority==='high').slice(0,3);
+ if(h>=18){
+  return active.length ? `Good evening, ${settings.name}. How was your day going? You have ${active.length} open item${active.length>1?'s':''}. ${important.length?'Your most important item is '+important[0].title+'. ':''} Are we clear today?` : `Good evening, ${settings.name}. How was your day going? Are we clear today?`;
+ }
+ let msg=`${greeting}, ${settings.name}. `;
+ if(todayItems.length)msg+=`Today, you have ${todayItems.map(x=>x.title).join(', ')}. `; else msg+='Your list is clear today. ';
+ if(important.length)msg+=`The important thing${important.length>1?'s are':' is'} ${important.map(x=>x.title).join(', ')}. `;
+ msg+='I’m here with you.';return msg;
+}
+function unlockVoice(e){
+ if(e)e.stopPropagation();
+ const ok=speak(greetingText());
+ if(ok){localStorage.setItem('nexus_voice_unlocked','1');document.getElementById('voiceUnlock').classList.remove('show');toast('Voice greeting enabled');}
+}
+function showVoiceUnlock(){
+ if(!settings.voice)return;
+ const el=document.getElementById('voiceUnlock');
+ if(!el)return;
+ try{ if(localStorage.getItem('nexus_voice_unlocked')==='1')return; }catch(e){}
+ el.classList.add('show');
+}
+function tryGreetingOnOpen(){
+ // iOS Safari may block SpeechSynthesis until a user gesture. We show a one-tap unlock when needed.
+ showVoiceUnlock();
+}
+
 function startSpeech(target){
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Voice input is not supported in this browser.');return}
  const r=new R();r.lang=settings.lang;r.interimResults=false;r.continuous=false;r.onresult=e=>{document.getElementById(target).value=e.results[0][0].transcript};r.onerror=()=>toast('I couldn’t hear that. Try again.');r.start()
@@ -266,6 +310,8 @@ document.getElementById('camera').addEventListener('change',async e=>{
 function addScanned(label,date,amt){addUnique(label,date,'Document Scanner',amt,label);closeSheet('scanOverlay');toast('Added to your list');if(settings.voice)speak('Sure! I added that to your list.')}
 function explainScan(){const x=document.createElement('div');x.className='notice';x.innerHTML='<b>Nexus explanation</b><br>I can explain the text I was able to read. Before creating reminders, Nexus should always ask you to confirm important dates and actions.';document.getElementById('scanContent').appendChild(x);if(settings.voice)speak('Sure! I can explain the details I was able to read.')}
 render();
+tryGreetingOnOpen();
+document.addEventListener('pointerdown', function(){ const el=document.getElementById('voiceUnlock'); if(el && el.classList.contains('show')) unlockVoice(); }, {once:true, passive:true});
 </script>
 </body>
 </html>

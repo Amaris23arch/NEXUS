@@ -1,18 +1,271 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><title>Nexus — Personal Life Assistant</title><style>
-:root{--bg:#f5f5f7;--card:#fff;--text:#151515;--muted:#707070;--line:#e6e6e8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;padding-bottom:100px}#app{max-width:560px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.logo{font-weight:900;font-size:23px;letter-spacing:.05em}.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-weight:750;font-size:12px}h1{font-size:31px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.banner{margin:16px 0;background:#111;color:#fff;border-radius:18px;padding:14px;display:flex;align-items:center;gap:10px}.banner button{margin-left:auto}.section{font-size:12px;color:#666;font-weight:850;letter-spacing:.08em;text-transform:uppercase;margin:20px 1px 9px}.card{background:#fff;border:1px solid #eee;border-radius:21px;padding:16px;box-shadow:0 3px 18px #00000008}.item{display:flex;gap:11px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.dot{width:10px;height:10px;background:#aaa;border-radius:50%;margin-top:7px;flex:none}.dot.high{background:#111}.main{flex:1}.title{font-weight:760;font-size:15px}.meta{color:#777;font-size:12px;margin-top:4px}.small{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font-size:11px;font-weight:800}.empty{text-align:center;color:#888;padding:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{background:#fff;color:#111;border:1px solid var(--line);border-radius:17px;padding:17px 10px;font-weight:850;font-size:14px}.bottom{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:#fffffff2;backdrop-filter:blur(14px);border-top:1px solid var(--line)}.bottom button{display:block;width:min(524px,100%);margin:auto;background:#111;color:#fff;border:0;border-radius:18px;padding:15px;font-weight:850}.overlay{position:fixed;z-index:20;inset:0;background:#0008;display:none;align-items:flex-end}.overlay.show{display:flex}.sheet{width:min(560px,100%);max-height:93vh;overflow:auto;background:#f7f7f9;border-radius:26px 26px 0 0;padding:19px 18px 30px}.handle{width:38px;height:4px;background:#ccc;border-radius:99px;margin:0 auto 16px}.sheet h2{margin:0 0 6px;font-size:23px}.sheet input,.sheet textarea,.sheet select{width:100%;background:#fff;border:1px solid #ddd;border-radius:15px;padding:13px;margin:8px 0;font:inherit}.row{display:flex;gap:10px;margin-top:10px}.row button{flex:1;padding:13px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:800}.row .primary,.primary{background:#111;color:#fff;border-color:#111}.preview{width:100%;max-height:300px;object-fit:contain;border-radius:16px;margin:10px 0;background:#eee}.notice{background:#eeeef1;border-radius:15px;padding:12px 13px;font-size:12px;line-height:1.45;margin:12px 0}.result{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:12px}.switch{appearance:none;width:48px;height:28px;border-radius:20px;background:#ccc;position:relative}.switch:checked{background:#111}.switch:after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.switch:checked:after{transform:translateX(20px)}.toast{position:fixed;z-index:50;left:50%;bottom:100px;transform:translate(-50%,20px);opacity:0;background:#111;color:#fff;padding:11px 14px;border-radius:13px;font-size:12px;font-weight:800;transition:.2s}.toast.show{transform:translate(-50%,0);opacity:1}
-</style></head><body><div id="app"></div><div class="bottom"><button onclick="openSheet('tell')">＋ Tell Nexus</button></div>
-<div id="tellOverlay" class="overlay" onclick="outside(event,'tellOverlay')"><div class="sheet"><div class="handle"></div><h2>Tell Nexus</h2><p class="muted">Type it, say it, or show it. You don't need to organize anything.</p><div class="grid"><button class="action" onclick="voiceInput('tellText')">🎙️ Speak</button><label class="action" style="text-align:center">📸 Take photo<input id="camera" type="file" accept="image/*" capture="environment" hidden></label></div><textarea id="tellText" rows="4" placeholder='“Tomorrow facial appointment.”'></textarea><div id="photoArea"></div><div id="feedback"></div><div class="row"><button onclick="closeSheet('tellOverlay')">Cancel</button><button class="primary" onclick="setUpTell()">Set it up</button></div></div></div>
-<div id="askOverlay" class="overlay" onclick="outside(event,'askOverlay')"><div class="sheet"><div class="handle"></div><h2>Ask Nexus</h2><p class="muted">Ask about your life or talk generally.</p><textarea id="askText" rows="3" placeholder='“What do I need to do today?” or “What should I eat?”'></textarea><div class="row"><button onclick="voiceInput('askText')">🎙️ Speak</button><button class="primary" onclick="askNexus()">Ask Nexus</button></div><div id="askResult"></div></div></div>
-<div id="scanOverlay" class="overlay" onclick="outside(event,'scanOverlay')"><div class="sheet"><div class="handle"></div><h2>Document Scanner</h2><p class="muted">Nexus reads the document and proposes actions for you to approve.</p><div id="scanContent"></div></div></div>
-<div id="settingsOverlay" class="overlay" onclick="outside(event,'settingsOverlay')"><div class="sheet"><div class="handle"></div><h2>Settings</h2><p class="muted">Make Nexus fit the way you live.</p><div class="card"><div class="rowline"><span><b>Greeting voice</b><br><small>Speak when you open Nexus</small></span><input id="sVoice" class="switch" type="checkbox"></div><div class="rowline"><span><b>Professional mode</b><br><small>More structured responses</small></span><input id="sPro" class="switch" type="checkbox"></div><div class="rowline"><span><b>Language</b></span><select id="sLang"><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="fil-PH">Filipino</option></select></div><div class="rowline"><span><b>Evening greeting</b><br><small>Ask how your day went</small></span><input id="sNight" type="time"></div></div><div class="notice">Beta privacy: this prototype stores saved items in this browser. Do not store highly sensitive documents yet. Production Nexus needs encryption, secure storage, authentication, access controls and deletion/retention controls.</div><button class="primary" style="width:100%;padding:14px;border-radius:15px" onclick="saveSettings()">Save settings</button></div></div><style>.rowline{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.rowline:last-child{border-bottom:0}.rowline small{color:#777}</style><div id="toast" class="toast"></div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef0ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NEXUS">
+<title>NEXUS — Personal Life Assistant</title>
+<style>
+:root{
+  --bg1:#f4f4ff; --bg2:#edf3ff; --text:#151525; --muted:#707083;
+  --card:#ffffff; --line:#e5e4ee; --purple:#6047ff; --blue:#338cff;
+  --shadow:0 12px 35px rgba(83,79,170,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;color:var(--text);background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+body{padding-bottom:100px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+#app{max-width:560px;margin:auto;padding:26px 18px 110px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+.brand-row{display:flex;align-items:center;gap:12px}
+.logo-box{width:56px;height:56px;border-radius:17px;background:linear-gradient(135deg,#5c55ff,#3d8cff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:900;box-shadow:0 10px 30px rgba(77,92,255,.20)}
+.logo-text{font-weight:900;font-size:24px;letter-spacing:.03em}
+.settings-btn{width:46px;height:46px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.72);border-radius:15px;font-size:20px;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+.hero h1{font-size:46px;line-height:1.02;margin:0 0 10px;font-weight:850;letter-spacing:-.045em}
+.hero .sub{font-size:21px;line-height:1.25;color:#77778a;max-width:440px}
+.hero .date{color:#8b8b99;font-size:14px;margin-top:12px}
+.glow-card{margin-top:26px;border-radius:29px;padding:28px 25px;color:#fff;background:linear-gradient(135deg,#4d2fb8 0%,#6552ff 55%,#6d73ff 100%);box-shadow:0 18px 40px rgba(94,71,255,.22)}
+.glow-card .eyebrow{font-size:13px;font-weight:900;letter-spacing:.13em;opacity:.86;text-transform:uppercase}
+.glow-card h2{font-size:34px;line-height:1.05;margin:14px 0 9px}
+.glow-card p{font-size:17px;line-height:1.55;margin:0 0 18px;color:rgba(255,255,255,.93)}
+.glow-actions{display:flex;gap:9px;flex-wrap:wrap}
+.glow-actions button{border:0;background:rgba(255,255,255,.94);color:#35258c;border-radius:14px;padding:11px 14px;font-weight:850}
+.section{margin:27px 0 10px;font-size:14px;font-weight:900;letter-spacing:.14em;color:#67677a}
+.card{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.dot{width:11px;height:11px;border-radius:50%;background:#9a9aa8;margin-top:6px;flex:none}
+.dot.high{background:#ff355d}.dot.medium{background:#8c63ff}.dot.low{background:#49b98b}
+.item-main{flex:1}.item-title{font-size:15px;font-weight:800}.meta{margin-top:4px;color:#858594;font-size:12px}
+.chip{display:inline-block;margin-left:5px;padding:4px 7px;border-radius:999px;background:#f0eff7;color:#66677a;font-size:10px;font-weight:800}
+.done{border:1px solid var(--line);background:white;color:#444;border-radius:10px;padding:7px 9px;font-size:11px;font-weight:800}
+.empty{text-align:center;color:#8a8a99;font-size:13px;padding:15px 5px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick{border:0;border-radius:20px;padding:19px 12px;color:white;font-weight:900;font-size:15px;min-height:94px;text-align:left;box-shadow:0 10px 25px rgba(80,80,100,.10)}
+.quick.p{background:linear-gradient(135deg,#6a46ff,#7068ff)} .quick.b{background:linear-gradient(135deg,#35a7ff,#3b72ff)}
+.quick.g{background:linear-gradient(135deg,#2cc694,#29b88d)} .quick.o{background:linear-gradient(135deg,#ffb14a,#f58c32)}
+.quick small{display:block;font-size:11px;font-weight:750;opacity:.88;margin-top:7px}
+.tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tool{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;font-weight:800;text-align:left;color:#252535}
+.bottom{position:fixed;z-index:10;left:0;right:0;bottom:0;background:rgba(255,255,255,.86);backdrop-filter:blur(15px);border-top:1px solid rgba(0,0,0,.06);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.bottom button{width:min(524px,100%);display:block;margin:auto;border:0;border-radius:19px;background:#111;color:#fff;padding:16px;font-weight:900}
+.overlay{display:none;position:fixed;z-index:20;inset:0;background:rgba(18,16,35,.45);align-items:flex-end}
+.overlay.show{display:flex}
+.sheet{width:min(560px,100%);max-height:93vh;overflow:auto;background:#f7f7fb;border-radius:28px 28px 0 0;padding:18px 18px 31px;box-shadow:0 -10px 50px rgba(30,20,60,.22)}
+.handle{width:40px;height:4px;background:#d1d1db;border-radius:99px;margin:0 auto 17px}
+.sheet h2{font-size:26px;margin:0 0 5px}.sheet .sub{font-size:13px;color:var(--muted);margin:0 0 15px}
+.sheet textarea,.sheet input,.sheet select{width:100%;border:1px solid #dcdce5;background:white;border-radius:16px;padding:14px;margin:7px 0;outline:none}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big-action{border:1px solid var(--line);background:#fff;color:#222;border-radius:17px;padding:16px;font-weight:900}.big-action.primary{background:#111;color:white;border-color:#111}
+.row{display:flex;gap:10px;margin-top:10px}.row button{flex:1;padding:14px;border-radius:15px;border:1px solid var(--line);background:#fff;font-weight:850}.row .primary{background:#111;color:#fff;border-color:#111}
+.feedback{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:13px}.feedback h3{margin:0 0 8px;font-size:16px}.feedback p{margin:6px 0;line-height:1.48;color:#40404e}
+.badge{display:inline-block;padding:6px 9px;border-radius:999px;background:#f0eff8;font-size:11px;font-weight:850;color:#57576b;margin:2px 4px 2px 0}
+.preview{width:100%;max-height:290px;object-fit:contain;border-radius:17px;background:#ececf3;margin:10px 0}
+.notice{background:#efeff5;border-radius:16px;padding:12px 13px;font-size:12px;line-height:1.5;margin:12px 0}
+.settings-line{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.settings-line:last-child{border-bottom:0}
+.settings-label{font-weight:850}.settings-help{font-size:11px;color:var(--muted);margin-top:3px}
+.switch{appearance:none;width:48px;height:28px;background:#c9c9d3;border-radius:30px;position:relative}.switch:checked{background:#111}.switch:after{content:"";position:absolute;width:22px;height:22px;background:white;border-radius:50%;top:3px;left:3px;transition:.2s}.switch:checked:after{transform:translateX(20px)}
+.lang-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:240px;overflow:auto;margin-top:8px}.lang{border:1px solid var(--line);background:white;border-radius:13px;padding:10px;font-size:12px;font-weight:750;text-align:left}.lang.sel{background:#111;color:#fff}
+.toast{position:fixed;z-index:50;left:50%;bottom:105px;transform:translate(-50%,20px);opacity:0;background:#111;color:#fff;padding:11px 14px;border-radius:13px;font-size:12px;font-weight:850;transition:.22s;pointer-events:none}.toast.show{transform:translate(-50%,0);opacity:1}
+@media(max-width:390px){.hero h1{font-size:39px}.glow-card h2{font-size:29px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="bottom"><button onclick="openTell()">＋ Tell Nexus</button></div>
+
+<div class="overlay" id="tellOverlay" onclick="outsideClose(event,'tellOverlay')">
+<div class="sheet">
+<div class="handle"></div>
+<h2>Tell Nexus</h2>
+<p class="sub">Type it, say it, or show it. Nexus will turn it into something useful.</p>
+<div class="action-grid">
+<button class="big-action" onclick="startSpeech('tellText')">🎙️ Speak</button>
+<label class="big-action" style="text-align:center">📸 Take photo<input id="camera" type="file" accept="image/*" capture="environment" hidden></label>
+</div>
+<textarea id="tellText" rows="4" placeholder="Tomorrow facial appointment"></textarea>
+<div id="photoArea"></div>
+<div id="typingFeedback"></div>
+<div class="row"><button onclick="closeSheet('tellOverlay')">Cancel</button><button class="primary" onclick="professionalSetUp()">Set it up</button></div>
+</div></div>
+
+<div class="overlay" id="askOverlay" onclick="outsideClose(event,'askOverlay')">
+<div class="sheet">
+<div class="handle"></div>
+<h2>Ask Nexus</h2>
+<p class="sub">Talk about your life or just talk to Nexus.</p>
+<textarea id="askText" rows="3" placeholder="What do I need to do today? Or: what should I eat?"></textarea>
+<div class="row"><button onclick="startSpeech('askText')">🎙️ Speak</button><button class="primary" onclick="answerNexus()">Ask Nexus</button></div>
+<div id="askFeedback"></div>
+</div></div>
+
+<div class="overlay" id="scanOverlay" onclick="outsideClose(event,'scanOverlay')">
+<div class="sheet"><div class="handle"></div><h2>Document Scanner</h2><p class="sub">Nexus reads the page and proposes the useful parts.</p><div id="scanContent"></div></div>
+</div>
+
+<div class="overlay" id="settingsOverlay" onclick="outsideClose(event,'settingsOverlay')">
+<div class="sheet">
+<div class="handle"></div><h2>Nexus Settings</h2><p class="sub">Personalize how Nexus speaks, looks at your life, and helps you.</p>
+<div class="card">
+<div class="settings-line"><div><div class="settings-label">Your name</div><div class="settings-help">Used in greetings</div></div><input id="setName" style="width:140px" value="Sam"></div>
+<div class="settings-line"><div><div class="settings-label">Greeting voice</div><div class="settings-help">Speak when Nexus opens</div></div><input id="setVoice" class="switch" type="checkbox"></div>
+<div class="settings-line"><div><div class="settings-label">Professional mode</div><div class="settings-help">Polished feedback & structured titles</div></div><input id="setPro" class="switch" type="checkbox"></div>
+<div class="settings-line"><div><div class="settings-label">Evening check-in</div><div class="settings-help">Ask how your day went</div></div><input id="setNight" type="time" style="width:120px"></div>
+<div style="padding-top:14px"><div class="settings-label">Language</div><div class="settings-help">Choose your preferred Nexus language</div><div id="languageList" class="lang-list"></div></div>
+</div>
+<div class="notice"><b>Private by design:</b> this beta keeps saved list data in this browser. Production Nexus still needs encrypted storage, secure authentication, document access controls, and explicit delete/retention controls before sensitive documents are trusted to it.</div>
+<div class="row"><button class="primary" onclick="saveSettings()">Save settings</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-const K='nexus_final_items_v1',S='nexus_final_settings_v1';let items=JSON.parse(localStorage.getItem(K)||'[]');let settings=Object.assign({voice:true,pro:true,lang:'en-US',night:'18:00'},JSON.parse(localStorage.getItem(S)||'{}'));const today=()=>new Date().toISOString().slice(0,10),pad=n=>String(n).padStart(2,'0');function save(){localStorage.setItem(K,JSON.stringify(items));render()}function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}function fmt(d){return d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:new Date(d+'T12:00:00').getFullYear()!=new Date().getFullYear()?'numeric':undefined}):'No date'}function toast(x){let t=document.getElementById('toast');t.textContent=x;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}function openSheet(t){document.getElementById(t==='tell'?'tellOverlay':'askOverlay').classList.add('show')}function closeSheet(id){document.getElementById(id).classList.remove('show')}function outside(e,id){if(e.target===e.currentTarget)closeSheet(id)}
-function parseDate(t){let l=t.toLowerCase(),n=new Date();if(/\btomorrow\b/.test(l)){n.setDate(n.getDate()+1);return n.toISOString().slice(0,10)}if(/\btoday\b/.test(l))return today();let ms={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12},m=t.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:,?\s*(20\d{2}))?/i);if(m){let mon=ms[m[1].slice(0,3).toLowerCase()];return `${m[3]||n.getFullYear()}-${pad(mon)}-${pad(+m[2])}`}let i=t.match(/\b(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})\b/);return i?`${i[1]}-${pad(+i[2])}-${pad(+i[3])}`:null}function amount(t){let m=t.match(/(?:¥|￥)\s*[\d,]+|(?:\d[\d,]*)\s*(?:yen|円)/i);return m?m[0]:''}function label(t){if(/facial/i.test(t))return'Facial Appointment';if(/tax/i.test(t))return'Tax payment';if(/bill/i.test(t))return'Bill payment';if(/renew/i.test(t))return'Renewal';return t.replace(/^(i need to|i have to|please remind me to|remind me to|remember to|don't forget to)\s+/i,'').replace(/[.。]+$/,'').trim()}function high(t){return/(urgent|deadline|due|tax|bill|pay|expire|renew|appointment|must|required|important)/i.test(t)}function add(title,date,source='You',extra=''){items.push({id:String(Date.now()+Math.random()),title,date,source,extra,priority:high(title+' '+extra)?'high':'normal',done:false});save()}
-function setUpTell(){let t=document.getElementById('tellText').value.trim();if(!t){toast('Tell Nexus something first.');return}let d=parseDate(t),a=amount(t),l=label(t);add(l,d,'You',a);document.getElementById('feedback').innerHTML=`<div class="result"><b>Nexus</b><p>Sure! Let me set that up for you${d?' for '+fmt(d):''}.</p><p>I added it to your list.</p><p><b>Is there anything else?</b></p><div class="row"><button onclick="closeSheet('tellOverlay')">No, that's all</button><button class="primary" onclick="document.getElementById('tellText').value='';document.getElementById('feedback').innerHTML='';toast('Ready for the next thing.')">Yes</button></div></div>`;if(settings.voice)speak('Sure! Let me set that up for you. Is there anything else?');}
-function speak(t){if(!settings.voice||!('speechSynthesis'in window))return;let u=new SpeechSynthesisUtterance(t);u.lang=settings.lang==='fil-PH'?'en-PH':settings.lang;speechSynthesis.cancel();speechSynthesis.speak(u)}function voiceInput(id){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Voice input is not supported here.');return}let r=new R();r.lang=settings.lang;r.interimResults=false;r.onresult=e=>document.getElementById(id).value=e.results[0][0].transcript;r.start()}
-function askNexus(){let q=document.getElementById('askText').value.trim(),l=q.toLowerCase(),a=items.filter(x=>!x.done).sort((x,y)=>(x.date||'9999').localeCompare(y.date||'9999'));let ans;if(!q)ans='I’m here. Ask me anything.';else if(/today|do i need|need to do/i.test(l))ans=a.filter(x=>!x.date||x.date===today()).length?'Today: '+a.filter(x=>!x.date||x.date===today()).slice(0,6).map(x=>x.title).join(', ')+'.':'You’re clear today.';else if(/forget|forgot|miss/i.test(l))ans=a.length?'I’m watching these: '+a.slice(0,7).map(x=>x.title+(x.date?' on '+fmt(x.date):'')).join('; ')+'.':'Nothing is currently waiting.';else if(/eat|food|dinner|lunch|breakfast/i.test(l))ans='How about something warm and comforting? Tell me what you have at home and I’ll narrow it down.';else ans=settings.pro?'Absolutely. I can talk generally or connect the conversation to your life list. What’s on your mind?':'Sure — tell me more.';document.getElementById('askResult').innerHTML=`<div class="result"><b>Nexus</b><p>${esc(ans)}</p></div>`;speak(ans)}
-function complete(id){items=items.map(x=>x.id==id?{...x,done:true}:x);save();toast('Done. I cleared it from your active list.')}function ih(x){return`<div class="item"><span class="dot ${x.priority==='high'?'high':''}"></span><div class="main"><div class="title">${esc(x.title)}</div><div class="meta">${fmt(x.date)} · ${esc(x.source)}${x.extra?' · '+esc(x.extra):''}</div></div><button class="small" onclick="complete('${x.id}')">Done</button></div>`}
-function render(){let n=today(),a=items.filter(x=>!x.done).sort((x,y)=>(x.date||'9999').localeCompare(y.date||'9999')),t=a.filter(x=>!x.date||x.date===n).slice(0,6),att=a.filter(x=>x.priority==='high').slice(0,6),up=a.filter(x=>x.date>n).slice(0,8),h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';document.getElementById('app').innerHTML=`<div class="top"><div class="logo">NEXUS</div><button class="pill" onclick="openSettings()">🔒 Private Vault</button></div><h1>${g} 👋</h1><div class="muted">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div><div class="banner">🔊 <div><b>Nexus is ready.</b><div style="font-size:11px;opacity:.8">I’ll tell you what matters when you open the app.</div></div><button class="pill" onclick="greet()">Play</button></div><div class="section">Today</div><div class="card">${t.length?t.map(ih).join(''):'<div class="empty">Nothing urgent today. Tell Nexus anything you need to remember.</div>'}</div><div class="section">Needs your attention</div><div class="card">${att.length?att.map(ih).join(''):'<div class="empty">Nothing needs your attention right now.</div>'}</div><div class="section">Coming up</div><div class="card">${up.length?up.map(ih).join(''):'<div class="empty">Your timeline is clear.</div>'}</div><div class="section">Quick actions</div><div class="card"><div class="grid"><button class="action" onclick="openSheet('tell')">🎙️ Speak</button><button class="action" onclick="openSheet('tell')">📸 Take photo</button><button class="action" onclick="openSheet('tell');setTimeout(()=>document.getElementById('tellText').focus(),100)">✍️ Type</button><button class="action" onclick="openSheet('ask')">🧠 Ask Nexus</button></div></div><div class="section">Settings</div><div class="card"><button class="action" style="width:100%" onclick="openSettings()">⚙️ Settings</button></div>`}
-function openSettings(){let o=document.getElementById('settingsOverlay');o.classList.add('show');document.getElementById('sVoice').checked=settings.voice;document.getElementById('sPro').checked=settings.pro;document.getElementById('sLang').value=settings.lang;document.getElementById('sNight').value=settings.night}function saveSettings(){settings={voice:document.getElementById('sVoice').checked,pro:document.getElementById('sPro').checked,lang:document.getElementById('sLang').value,night:document.getElementById('sNight').value};localStorage.setItem(S,JSON.stringify(settings));closeSheet('settingsOverlay');render();toast('Settings saved.');}
-function greet(){if(!settings.voice)return;let m=new Date().getHours()*60+new Date().getMinutes(),nm=+settings.night.slice(0,2)*60+ +settings.night.slice(3),a=items.filter(x=>!x.done).sort((x,y)=>(x.date||'9999').localeCompare(y.date||'9999'));if(m>=nm)speak(a.length?`How was your day going? Your important things are ${a.slice(0,3).map(x=>x.title).join(', ')}. Are we clear today?`:'How was your day going? Are we clear today?');else speak(a.length?`Good day. Here’s what’s on your list today: ${a.slice(0,3).map(x=>x.title).join(', ')}.`:'Good day. Your list is clear today.')}document.getElementById('camera').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f);closeSheet('tellOverlay');document.getElementById('scanOverlay').classList.add('show');document.getElementById('scanContent').innerHTML=`<img class="preview" src="${url}"><div class="notice"><b>Reading document…</b><br>Nexus is preparing the document for OCR and action detection.</div><div class="row"><button onclick="closeSheet('scanOverlay')">Don't add</button><button class="primary" onclick="manualScanPrompt()">Review & add</button></div>`});function manualScanPrompt(){let d=prompt('What date or action did Nexus find? Example: April 15 renewal');if(!d){toast('Nothing added.');return}let dt=parseDate(d);add(label(d),dt,'Document scanner',amount(d));closeSheet('scanOverlay');toast('Document action added.');if(settings.voice)speak('Sure! I added that document action to your list.')}render();setTimeout(greet,500);
-</script></body></html>
+const STORE='nexus_final_v2_items', SETTINGS='nexus_final_v2_settings';
+let items=JSON.parse(localStorage.getItem(STORE)||'[]');
+let settings=Object.assign({name:'Sam',voice:true,pro:true,lang:'en-US',night:'18:00'},JSON.parse(localStorage.getItem(SETTINGS)||'{}'));
+const langs=[
+['English','en-US'],['日本語','ja-JP'],['Filipino','fil-PH'],['中文（普通话）','zh-CN'],['廣東話','zh-HK'],['한국어','ko-KR'],
+['Español','es-ES'],['Français','fr-FR'],['Deutsch','de-DE'],['Italiano','it-IT'],['Português','pt-PT'],['Русский','ru-RU'],
+['العربية','ar-SA'],['हिन्दी','hi-IN'],['বাংলা','bn-BD'],['اردو','ur-PK'],['Bahasa Indonesia','id-ID'],['Bahasa Melayu','ms-MY'],
+['Tiếng Việt','vi-VN'],['ไทย','th-TH'],['Türkçe','tr-TR'],['Nederlands','nl-NL'],['Polski','pl-PL'],['Українська','uk-UA'],
+['Svenska','sv-SE'],['Dansk','da-DK'],['Norsk','nb-NO'],['Suomi','fi-FI'],['Čeština','cs-CZ'],['Magyar','hu-HU'],
+['Română','ro-RO'],['Ελληνικά','el-GR'],['עברית','he-IL'],['Català','ca-ES'],['Slovenčina','sk-SK'],['Български','bg-BG'],
+['Hrvatski','hr-HR'],['Srpski','sr-RS'],['Slovenščina','sl-SI'],['Lietuvių','lt-LT'],['Latviešu','lv-LV'],
+['Eesti','et-EE'],['Kiswahili','sw-KE'],['Afrikaans','af-ZA'],['தமிழ்','ta-IN'],['తెలుగు','te-IN'],['मराठी','mr-IN'],
+['ગુજરાતી','gu-IN'],['ਪੰਜਾਬੀ','pa-IN'],['नेपाली','ne-NP'],['සිංහල','si-LK'],['অসমীয়া','as-IN']
+];
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function pad(n){return String(n).padStart(2,'0')}
+function fmt(d){if(!d)return 'No date';const x=new Date(d+'T12:00:00');return x.toLocaleDateString(undefined,{month:'short',day:'numeric',year:x.getFullYear()!==new Date().getFullYear()?'numeric':undefined})}
+function save(){localStorage.setItem(STORE,JSON.stringify(items));render()}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function closeSheet(id){document.getElementById(id).classList.remove('show')}
+function outsideClose(e,id){if(e.target===e.currentTarget)closeSheet(id)}
+function openTell(){
+ document.getElementById('tellOverlay').classList.add('show');
+ document.getElementById('tellText').value='';
+ document.getElementById('typingFeedback').innerHTML='';
+ document.getElementById('photoArea').innerHTML='';
+ document.getElementById('camera').value='';
+ setTimeout(()=>document.getElementById('tellText').focus(),80);
+}
+function openAsk(){document.getElementById('askOverlay').classList.add('show');document.getElementById('askText').value='';document.getElementById('askFeedback').innerHTML='';setTimeout(()=>document.getElementById('askText').focus(),80)}
+function openSettings(){
+ const o=document.getElementById('settingsOverlay');o.classList.add('show');
+ document.getElementById('setName').value=settings.name;document.getElementById('setVoice').checked=settings.voice;document.getElementById('setPro').checked=settings.pro;document.getElementById('setNight').value=settings.night;
+ document.getElementById('languageList').innerHTML=langs.map(([n,c])=>`<button class="lang ${c===settings.lang?'sel':''}" onclick="chooseLang('${c}')">${n}</button>`).join('');
+}
+function chooseLang(code){settings.lang=code;document.querySelectorAll('.lang').forEach(b=>b.classList.remove('sel'));[...document.querySelectorAll('.lang')].find(b=>b.getAttribute('onclick')===`chooseLang('${code}')`)?.classList.add('sel')}
+function saveSettings(){settings.name=document.getElementById('setName').value.trim()||'Sam';settings.voice=document.getElementById('setVoice').checked;settings.pro=document.getElementById('setPro').checked;settings.night=document.getElementById('setNight').value||'18:00';localStorage.setItem(SETTINGS,JSON.stringify(settings));closeSheet('settingsOverlay');render();toast('Settings saved');if(settings.voice)speak(`Settings saved. I’m ready, ${settings.name}.`)}
+function parseDate(text){
+ const l=text.toLowerCase(),now=new Date();
+ if(/\btomorrow\b/.test(l)){const d=new Date(now);d.setDate(d.getDate()+1);return d.toISOString().slice(0,10)}
+ if(/\btoday\b/.test(l))return today();
+ const months={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+ const m=text.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:,?\s*(20\d{2}))?/i);
+ if(m){const mo=months[m[1].slice(0,3).toLowerCase()],y=+(m[3]||now.getFullYear());return `${y}-${pad(mo)}-${pad(+m[2])}`}
+ const iso=text.match(/\b(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})\b/);if(iso)return `${iso[1]}-${pad(+iso[2])}-${pad(+iso[3])}`;return null
+}
+function amount(text){const m=text.match(/(?:¥|￥)\s*[\d,]+|(?:\d[\d,]*)\s*(?:yen|円)/i);return m?m[0]:''}
+function category(text){
+ const l=text.toLowerCase();if(/appointment|facial|doctor|dentist|meeting|class|interview/.test(l))return 'Appointments';
+ if(/pay|bill|tax|payment|tuition|fee/.test(l))return 'Bills & Payments';
+ if(/study|learn|practice|exam|japanese|n2|skill|course/.test(l))return 'Skills & Learning';
+ if(/buy|grocery|shopping|pick up|errand/.test(l))return 'Errands & Shopping';
+ if(/passport|residence|license|document|renew|renewal|expire/.test(l))return 'Documents & Renewals';
+ if(/work|shift|job/.test(l))return 'Work';return 'Personal'
+}
+function professionalTitle(text){
+ const l=text.toLowerCase().trim().replace(/[.!?。]+$/,'');
+ if(/\bfacial\b.*\bappointment\b|\bappointment\b.*\bfacial\b/.test(l))return '🛑 Facial Appointment';
+ if(/\btomorrow\b.*\bappointment\b|\bappointment\b.*\btomorrow\b/.test(l))return '🛑 Appointment';
+ if(/\bpay\b.*\b(jitsumusha|tuition|school|class)\b/.test(l))return '💳 Tuition Payment';
+ if(/\b(jitsumusha)\b/.test(l))return '📚 Jitsumusha';
+ if(/\b(study|studying|practice)\b/.test(l))return '📚 Study Session';
+ if(/\belectricity\b.*\bbill\b|\bbill\b.*\belectricity\b/.test(l))return '💡 Electricity Bill';
+ if(/\brenew\b|\brenewal\b/.test(l))return '🔄 Renewal';
+ return '📌 '+l.charAt(0).toUpperCase()+l.slice(1)
+}
+function priority(text,date){
+ const l=text.toLowerCase();
+ if(/\btomorrow\b|urgent|asap|deadline|due|tax|bill|pay|payment|expire|renew|appointment|important|required/.test(l))return 'high';
+ if(date)return 'medium';return 'low'
+}
+function addUnique(title,date,source,extra,raw){
+ const exists=items.some(x=>!x.done && x.title.toLowerCase()===title.toLowerCase() && (x.date||'')===(date||''));
+ if(exists){toast('Nexus already has this on your list.');return false}
+ items.push({id:String(Date.now()+Math.random()),title,date,source,extra,raw,priority:priority(raw||title,date),category:category(raw||title),done:false,createdAt:Date.now()});
+ save();return true
+}
+function professionalSetUp(){
+ const raw=document.getElementById('tellText').value.trim();if(!raw){toast('Tell Nexus something first.');return}
+ const date=parseDate(raw),title=professionalTitle(raw),amt=amount(raw),added=addUnique(title,date,'You',amt,raw);
+ let msg=added?`Sure! Let me set that up for you. I added <b>${esc(title)}</b>${date?' for <b>'+esc(fmt(date))+'</b>':''}.`:`I already have that one saved, so I won’t create a duplicate.`;
+ document.getElementById('typingFeedback').innerHTML=`<div class="feedback"><h3>Nexus</h3><p>${msg}</p><p>Is there anything else?</p><div class="row"><button onclick="closeSheet('tellOverlay');toast('Sure thing!')">No, that’s all</button><button class="primary" onclick="resetTell()">Yes</button></div></div>`;
+ if(settings.voice)speak(added?'Sure! Let me set that up for you. Is there anything else?':'I already have that saved, so I won’t create a duplicate. Is there anything else?')
+}
+function resetTell(){document.getElementById('tellText').value='';document.getElementById('typingFeedback').innerHTML='';document.getElementById('photoArea').innerHTML='';document.getElementById('camera').value='';document.getElementById('tellText').focus()}
+function speak(text){if(!settings.voice||!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(text);u.lang=settings.lang;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+function startSpeech(target){
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Voice input is not supported in this browser.');return}
+ const r=new R();r.lang=settings.lang;r.interimResults=false;r.continuous=false;r.onresult=e=>{document.getElementById(target).value=e.results[0][0].transcript};r.onerror=()=>toast('I couldn’t hear that. Try again.');r.start()
+}
+function answerNexus(){
+ const q=document.getElementById('askText').value.trim(),l=q.toLowerCase(),active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+ let ans='';
+ if(!q)ans='I’m here. Tell me what’s on your mind.';
+ else if(/today|do i need|need to do/.test(l)){const a=active.filter(x=>!x.date||x.date===today()).slice(0,6);ans=a.length?`Today I’m watching: ${a.map(x=>x.title).join(', ')}.`:'You’re clear today. Nothing urgent is saved.'}
+ else if(/forget|forgot|miss/.test(l)){ans=active.length?`I’m watching these for you: ${active.slice(0,7).map(x=>x.title+(x.date?' on '+fmt(x.date):'')).join('; ')}.`:'Nothing is currently waiting in your list.'}
+ else if(/eat|food|dinner|lunch|breakfast/.test(l))ans='What do you have at home? Tell me a few ingredients and I’ll help you choose something.';
+ else if(/study|n2|japanese/.test(l))ans='For a study day, I’d keep it simple: one focused session, one short review, then stop before it becomes overwhelming. I can help you make a plan.';
+ else ans=settings.pro?`Absolutely, ${settings.name}. We can talk normally, or I can connect the conversation to your life and your list. Tell me more.`:`Sure — tell me more.`;
+ document.getElementById('askFeedback').innerHTML=`<div class="feedback"><h3>Nexus</h3><p>${esc(ans)}</p></div>`;if(settings.voice)speak(ans)
+}
+function completeItem(id){items=items.map(x=>x.id==id?{...x,done:true}:x);save();toast('Done. Nexus cleared it from your active list.')}
+function itemHTML(x){return `<div class="item"><span class="dot ${x.priority}"></span><div class="item-main"><div class="item-title">${esc(x.title)}</div><div class="meta">${fmt(x.date)} · ${esc(x.category||'Personal')}${x.extra?' · '+esc(x.extra):''}</div></div><button class="done" onclick="completeItem('${x.id}')">Done</button></div>`}
+function render(){
+ const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ const active=items.filter(x=>!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')),t=active.filter(x=>!x.date||x.date===today()).slice(0,5),att=active.filter(x=>x.priority==='high').slice(0,5),up=active.filter(x=>x.date>today()).slice(0,7);
+ document.getElementById('app').innerHTML=`
+ <div class="top"><div class="brand-row"><div class="logo-box">N</div><div class="logo-text">NEXUS</div></div><button class="settings-btn" onclick="openSettings()">⚙️</button></div>
+ <div class="hero"><h1>${esc(greet)}, ${esc(settings.name)}.</h1><div class="sub">Let's make today clear, calm, and manageable.</div><div class="date">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div></div>
+ <div class="glow-card"><div class="eyebrow">YOUR DAY, AT A GLANCE</div><h2>I’m here with you.</h2><p>Tell NEXUS what you want to add, plan, remember, or understand.</p><div class="glow-actions"><button onclick="openTell()">＋ Tell Nexus</button><button onclick="openAsk()">🧠 Ask</button></div></div>
+ <div class="section">NEEDS YOUR ATTENTION</div><div class="card">${att.length?att.map(itemHTML).join(''):'<div class="empty">Nothing needs your attention right now.</div>'}</div>
+ <div class="section">COMING UP</div><div class="card">${up.length?up.map(itemHTML).join(''):'<div class="empty">Your timeline is clear.</div>'}</div>
+ <div class="section">QUICK ACTIONS</div><div class="quick-grid">
+ <button class="quick p" onclick="openAsk()">✨ Plan my day<small>Let Nexus prioritize your list</small></button>
+ <button class="quick b" onclick="openAsk()">📅 Today’s plan<small>Hear what matters today</small></button>
+ <button class="quick g" onclick="openTell()">✓ Add something<small>Type, speak, or show it</small></button>
+ <button class="quick o" onclick="openSettings()">⚙️ NEXUS settings<small>Name, voice, language, mode</small></button>
+ </div>
+ <div class="section">SKILLS & LIFE TOOLS</div><div class="card"><div class="tools-grid">
+ <button class="tool" onclick="openTell();document.getElementById('tellText').value='I want to practice a skill'">🧠 Skills & Learning</button>
+ <button class="tool" onclick="openTell();document.getElementById('tellText').value='I need to organize equipment'">🧰 Equipment & Things</button>
+ <button class="tool" onclick="openTell();document.getElementById('tellText').value='I have an errand'">🛒 Errands</button>
+ <button class="tool" onclick="openTell();document.getElementById('tellText').value='I have an appointment'">📅 Appointments</button>
+ </div></div>`;
+}
+document.getElementById('camera').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f);closeSheet('tellOverlay');document.getElementById('scanOverlay').classList.add('show');
+ document.getElementById('scanContent').innerHTML=`<img class="preview" src="${url}"><div class="notice">🔎 Nexus is reading the document. It will propose dates, amounts, and actions for your approval.</div><p style="color:#888;font-size:12px">For the beta, OCR runs in your browser using Tesseract.js. Please do not use highly sensitive documents yet.</p>`;
+ try{
+   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';document.head.appendChild(s);
+   await new Promise((res,rej)=>{s.onload=res;s.onerror=rej});
+   const {data:{text}}=await Tesseract.recognize(f,'eng');
+   const d=parseDate(text),a=amount(text);
+   let label=/renew|renewal|expire/i.test(text)?'🔄 Renewal':/appointment|meeting|class/i.test(text)?'📅 Appointment':/bill|payment|pay|tax/i.test(text)?'💳 Payment':'📄 Document action';
+   document.getElementById('scanContent').innerHTML+=`<div class="feedback"><h3>Here’s what Nexus found</h3><p><span class="badge">${esc(label)}</span>${d?` <span class="badge">📅 ${fmt(d)}</span>`:''}${a?` <span class="badge">💴 ${esc(a)}</span>`:''}</p><p>${esc(text.trim().slice(0,650)||'No reliable text found.')}</p><div class="row"><button onclick="closeSheet('scanOverlay')">Don’t add</button><button class="primary" onclick="addScanned('${esc(label)}','${d||''}','${esc(a)}')">＋ Add to my list</button></div><div class="row"><button class="primary" onclick="explainScan()">Do you want me to explain the details?</button></div></div>`;
+ }catch(err){
+   document.getElementById('scanContent').innerHTML+=`<div class="feedback"><h3>Let’s try again</h3><p>I couldn’t read this clearly enough to safely create a reminder.</p><div class="row"><button class="primary" onclick="closeSheet('scanOverlay');openTell()">Retake photo</button></div></div>`;
+ }
+});
+function addScanned(label,date,amt){addUnique(label,date,'Document Scanner',amt,label);closeSheet('scanOverlay');toast('Added to your list');if(settings.voice)speak('Sure! I added that to your list.')}
+function explainScan(){const x=document.createElement('div');x.className='notice';x.innerHTML='<b>Nexus explanation</b><br>I can explain the text I was able to read. Before creating reminders, Nexus should always ask you to confirm important dates and actions.';document.getElementById('scanContent').appendChild(x);if(settings.voice)speak('Sure! I can explain the details I was able to read.')}
+render();
+</script>
+</body>
+</html>
